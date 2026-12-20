@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quansheng_ESP32 — Flasher Web (F4GSC)</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">ESP32-S3-Touch-LCD-7 • Version 10.34</div>
+      <h1>Quansheng_ESP32</h1>
+      <p class="author">Projet conçu et développé par <strong>Jean-Luc — F4GSC</strong></p>
+      <p class="subtitle">
+        Pilotage tactile du portatif Quansheng UV-K5 : APRS, SSTV, RTTY, Satellites, FT8 et Analyseur de spectre.
+      </p>
+    </header>
+
+    <main class="card">
+      <div class="card-grid">
+        <div class="preview">
+          <img src="assets/quansheng.png" alt="Interface tactile Quansheng_ESP32 par F4GSC">
+        </div>
+        <div class="actions">
+          <h2>Installation directe par navigateur (Chrome / Edge)</h2>
+          <ol class="steps">
+            <li>Connecter la carte <strong>Waveshare ESP32-S3-Touch-LCD-7</strong> sur le port <strong>USB natif</strong>.</li>
+            <li>Cliquer sur le bouton <strong>Installer le firmware</strong> ci-dessous et choisir le port série.</li>
+            <li>Laisser l'écriture complète se dérouler (table de partitions 8 Mo + PSRAM + USB CDC).</li>
+          </ol>
+
+          <div class="flash-box">
+            <esp-web-install-button manifest="manifest/manifest.json">
+              <button slot="activate" class="btn-flash">Installer le firmware (ESP32-S3)</button>
+              <span slot="unsupported" class="warn-msg">
+                Navigateur non compatible. Utilisez Google Chrome ou Microsoft Edge sur PC.
+              </span>
+              <span slot="not-allowed" class="warn-msg">
+                Web Serial nécessite une connexion HTTPS ou localhost.
+              </span>
+            </esp-web-install-button>
+          </div>
+
+          <div id="browser-status" class="status-note"></div>
+        </div>
+      </div>
+    </main>
+
+    <section class="info-grid">
+      <div class="info-box">
+        <h3>Configuration Matérielle</h3>
+        <ul>
+          <li>Carte : Waveshare ESP32-S3-Touch-LCD-7 (800×480)</li>
+          <li>Flash : 8 Mo (table personnalisée <code>partitions.csv</code>)</li>
+          <li>PSRAM : OPI activée</li>
+          <li>USB CDC On Boot : activé (console série sur USB natif)</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h3>Auteur &amp; Crédits</h3>
+        <p><strong>Jean-Luc (F4GSC)</strong> — Conception matérielle, interface K1, décodeurs APRS / SSTV / RTTY / FT8 / Satellites.</p>
+        <p class="small">Migration PlatformIO &amp; Flasher Web ESP Web Tools.</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
