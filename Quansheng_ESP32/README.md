@@ -7,21 +7,33 @@ Ce projet pilote un portatif **Quansheng UV-K5** (ou Baofeng UV-5R / Retevis RT5
 
 ![Interface VFO Quansheng_ESP32](images/image1.png)
 
-https://github.com/espressif/arduino-esp32
+---
 
+## 1. Flashage du portatif Quansheng UV-K5 (Firmware poste)
 
+Le portatif Quansheng UV-K5 doit être flashé avec le firmware modifié intégrant les commandes étendues (`UV-K5_OEFW-K5EXT10.packed.bin`) :
 
-https://egzumer.github.io/uvtools/?firmwareURL=https://github.com/egzumer/uv-k5-firmware-custom/releases/download/v0.22/egzumer_v0.22.packed.bin
-
-avec
-
-UV-K5_OEFW-K5EXT10.packed.bin
-
-
+1. **Télécharger le binaire du poste :**  
+   [Télécharger UV-K5_OEFW-K5EXT10.packed.bin](https://f4goh.github.io/waveshare_esp32s3_touch_lcd_7/Quansheng_ESP32/firmware_poste/UV-K5_OEFW-K5EXT10.packed.bin)
+2. **Flasher le poste via navigateur (Chrome / Edge) :**  
+   Ouvrir [UVTools](https://egzumer.github.io/uvtools/), cliquer sur **Select firmware file** pour sélectionner le fichier `UV-K5_OEFW-K5EXT10.packed.bin` téléchargé, puis cliquer sur **Flash firmware**.
 
 ---
 
-## 1. Fonctionnalités principales
+## 2. Flasher Web ESP32-S3 (Installation directe par navigateur)
+
+Vous pouvez flasher directement la carte **Waveshare ESP32-S3-Touch-LCD-7** sans compiler, depuis Google Chrome ou Microsoft Edge (Web Serial / ESP Web Tools) :
+
+- **Accès au Flasher Web en ligne :**  
+  [https://f4goh.github.io/waveshare_esp32s3_touch_lcd_7/](https://f4goh.github.io/waveshare_esp32s3_touch_lcd_7/)
+
+1. Connecter la carte **Waveshare ESP32-S3-Touch-LCD-7** sur le port **USB natif**.
+2. Ouvrir le [Flasher Web Quansheng_ESP32](https://f4goh.github.io/waveshare_esp32s3_touch_lcd_7/) et cliquer sur **Installer le firmware**.
+3. Sélectionner le port série de l'ESP32-S3 et laisser l'écriture complète se dérouler (table de partitions 8 Mo + PSRAM OPI + USB CDC).
+
+---
+
+## 3. Fonctionnalités principales
 
 - **VFO A/B & Mémoires** : réglage fréquences, pas, décalage relais, CTCSS/DCS, puissance, squelch, INV, SPLIT, scan et éditeur web `/memoires`.
 - **APRS (144,800 MHz)** : démodulateur Bell 202 (1200 Bd), émission, carte de France / départements / Europe, télémétrie, iGate et suivi de ballons.
@@ -34,7 +46,7 @@ UV-K5_OEFW-K5EXT10.packed.bin
 
 ---
 
-## 2. Arborescence PlatformIO (`Quansheng_ESP32_io`)
+## 4. Arborescence PlatformIO (`Quansheng_ESP32_io`)
 
 ```text
 Quansheng_ESP32_io/
@@ -52,13 +64,12 @@ Quansheng_ESP32_io/
 │   ├── radio/              # radio.h, quansheng.h, k5*.h, memoires*.h, trace*.h
 │   ├── geo/                # carte*.h, deps.h, pays.h, terre.h, osm.h, prop.h
 │   └── net/                # horloge.h, meteo.h, agenda.h, igate.h, igsta.h
-├── web_flasher/            # Flasher Web Chrome (ESP Web Tools)
 └── images/                 # Captures et schémas techniques
 ```
 
 ---
 
-## 3. Compilation avec PlatformIO
+## 5. Compilation avec PlatformIO
 
 1. Copier `include/config/secrets_exemple.h` vers `include/config/secrets.h` et renseigner vos identifiants Wi-Fi / mot de passe OTA (optionnel pour compiler).
 2. Compiler :
@@ -72,24 +83,10 @@ Quansheng_ESP32_io/
 
 ---
 
-## 4. Flasher Web Chrome (`web_flasher/`)
-
-Le dossier [web_flasher/](web_flasher/index.html) permet de flasher directement la carte depuis Google Chrome ou Microsoft Edge (Web Serial / ESP Web Tools) :
-- [web_flasher/index.html](web_flasher/index.html) / [style.css](web_flasher/style.css) / [app.js](web_flasher/app.js)
-- [web_flasher/manifest/manifest.json](web_flasher/manifest/manifest.json)
-- `web_flasher/firmware/` : `bootloader.bin`, `partitions.bin`, `boot_app0.bin`, `firmware.bin`.
-
-Pour tester en local :
-```bash
-cd web_flasher && python3 -m http.server 8080
-```
-Puis ouvrir `http://localhost:8080` dans Chrome.
-
----
-
-## 5. Guides techniques détaillés
+## 6. Guides techniques détaillés
 
 - [waveshare.md](waveshare.md) — Carte **Waveshare ESP32-S3-Touch-LCD-7**, GPIO et câblage K1
 - [tns.md](tns.md) — **Traitement numérique du signal** (CW, RTTY, APRS, FT8, SSTV, audio)
 - [gfx.md](gfx.md) — **Graphisme** (`ecran.h`, `esp_lcd`, PSRAM, cache, polices)
 - [touch.md](touch.md) — **Tactile capacitif** (`tactile.h`, GT911, CH422G, anti-HF)
+
