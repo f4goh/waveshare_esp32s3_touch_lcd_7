@@ -1,0 +1,1623 @@
+Quansheng_ESP32 2026 V10.34 – F4GSC  (anciennement BaofengRig ESP32)
+===================================================================
+v10.34 : la v10.33 ne suffisait pas. Les changements de mode (APRS, SSTV, RTTY, et retour par VFO)
+        n'utilisent plus du tout le raccourci par commande étendue : réglage écrit dans l'EEPROM
+        puis redémarrage du poste (environ 2,5 s de plus), comme une mise en route normale. Les
+        autres changements de fréquence gardent le raccourci (sans reconfiguration complète).
+v10.33 : poste muet et refusant l'émission (même par son propre PTT) après l'entrée en APRS ou en
+        SSTV, jusqu'à un appui sur une flèche du poste. Le changement de fréquence par commande
+        étendue (0x0603) ne touchait que les registres de fréquence du BK4819 ; il demande
+        maintenant la reconfiguration complète du poste (indicateur « complet »), comme le fait
+        une flèche, toujours sans redémarrage ni changement de fréquence.
+v10.32 : APRS muet et sans émission après le FT8 : entrer en APRS (ou SSTV, RTTY, SAT) n'arrêtait
+        pas le FT8 (jusqu'à la v10.29, Retour laissait le FT8 tourner) : poste resté en BLU sur la
+        fréquence FT8, son pris par le décodeur FT8. Le FT8 est maintenant arrêté d'abord (le poste
+        redémarre puis est relu) ; refaire la touche ensuite, comme après le mode SAT.
+v10.31 : page APRS : touche RX / TX retirée ; l'émission part avec Envoyer (message) ou la balise
+        périodique. Rangée du bas : fréquence, France, Dép., Suivi, Effacer, Balise, AGC, Gain,
+        Retour, touches plus larges.
+v10.30 : page FT8 : touche Arrêter / Démarrer retirée, comme pour SAT. La touche FT8 de la page
+        principale démarre ; Retour arrête le FT8 (le poste redémarre en VFO) et ramène à la page
+        principale. Rangée du bas : bande, Effacer, Carte / Liste, - , +, AGC, Gain, Retour.
+v10.29 : page SAT : touche Orbite retirée (elle relisait seulement l'orbite sur Celestrak ; c'est
+        automatique quand l'orbite est vieille ou qu'on change de satellite). Rangée du bas : RX,
+        Liste, ◀ ▶ (ou Filtre), AGC, Gain, Retour, touches plus larges.
+v10.28 : page SAT, rangée du bas : RX, Liste, ◀ ▶ (ou Filtre), Orbite, AGC, Gain, Retour.
+v10.27 : page SAT : touche Arrêter / Démarrer retirée. La touche SAT de la page principale démarre le
+        suivi ; Retour l'arrête (le poste redémarre en VFO) et ramène à la page principale (refusé
+        pendant une émission). Rangée du bas réarrangée : ◀ ▶ (ou Filtre), RX, Orbite, Liste, AGC,
+        Gain, Retour.
+v10.26 : la touche orange « RX/TX » (en mode APRS, SSTV, RTTY ou SAT, elle ramène le poste en
+        fonctionnement normal) s'appelle maintenant « VFO ».
+        Annonce vocale du poste (« Welcome », « frequency mode ») à chaque redémarrage : menu VOICE
+        du poste sur OFF (voir la réponse détaillée ; réglage gardé dans l'EEPROM du poste).
+v10.25 : RETOUR À LA FLASH 8 MO. La carte F4GSC a un module de 8 Mo (« Detected size(8192k) smaller
+        than the size in the binary image header(16384k) »), bien que Waveshare annonce 16 Mo :
+        la v10.23 redémarrait en boucle. partitions.csv de 8 Mo rétabli ; Arduino : Outils > Flash
+        Size > 8MB (64Mb). Le partage de l'image d'écran (PSRAM, v10.23) est gardé.
+v10.24 : SAT : S-mètre figé en BLU. Les indicateurs de bruit et de parasites du BK4819, faits pour la
+        FM, restent au maximum en BLU : chaque mesure était prise pour un poste en veille et rejetée,
+        et l'afficheur gardait la dernière valeur. En BLU, seul le RSSI compte désormais. Mention
+        « (bruit) » retirée.
+v10.23 : (abandonné en v10.25 : la carte n'a que 8 Mo) FLASH 16 MO. Nouveau partitions.csv : programme 2 x 6 Mo (au lieu de 3 Mo, rempli à 89 %),
+        fichiers LittleFS 3,9 Mo (au lieu de 1,9 Mo). Arduino : Outils > Flash Size > 16MB (128Mb),
+        Partition Scheme > Custom inchangé). Première fois PAR LE CÂBLE USB (la mise à jour par
+        Wi-Fi ne peut pas changer le découpage). Réglages gardés (nvs au même endroit) ; fichiers
+        de la carte (images SSTV, sauvegardes, cache) PERDUS : les télécharger avant.
+        PSRAM : grand pavé, clavier, éditeur de canal et horloge plein écran gardaient chacun une
+        image d'écran (750 Ko) ; ils n'apparaissent jamais ensemble et partagent maintenant une
+        seule image : jusqu'à 2,2 Mo de PSRAM rendus (globe SAT, cartes, copies d'écran). Cette
+        image est aussi rendue quand une grande allocation en a besoin et qu'aucune n'est ouverte.
+v10.22 : page FT8, carte : même présentation que la page SAT : deux cadres arrondis, la carte à
+        gauche (plus haute, coins arrondis), le tableau des stations à droite avec la barre de volume
+        et le S/B en bas du cadre. La vue Liste garde son cadre unique.
+v10.21 : SAT, vue de l'espace : le globe (environ 400 Ko de PSRAM) disparaissait sans rien dire quand
+        la mémoire manquait. Les caches des autres pages sont d'abord rendus ; si la place manque
+        encore, le cadre l'écrit (et le journal donne le plus grand bloc libre).
+v10.20 : carte FT8 : le point rouge était dessiné au centre du cadre, pas sur le QTH (fond France
+        entière centré sur le milieu de la France) : remplacé par un losange ambre et l'indicatif,
+        à la vraie position de la station. Carte plus étroite (300 px, les pays de l'est coupés),
+        tableau des stations plus large. Fond « dépts » : vue centrée sur la France, décalée vers
+        le QTH juste ce qu'il faut pour qu'il reste visible.
+v10.19 : tableau des stations FT8 : colonnes dans l'ordre de la liste APRS : Station, Département,
+        Heure, Distance, Signal (S/B en dB), Infos (locator).
+v10.18 : carte FT8 : plus de pays sous les départements (mer unie, comme le fond France). La carte
+        occupe la partie gauche ; à droite, comme pour l'APRS, un tableau des stations placées, les
+        plus récentes d'abord : indicatif (vert < 2 min, ambre < 15 min), locator, département
+        (centre du carré locator, donc approché), S/B en dB, distance, heure locale. Toucher une
+        ligne choisit la station (cerclée sur la carte, détails sous la carte) ; encore : aucune.
+v10.17 : carte FT8 : fonds OpenStreetMap et pays retirés ; restent « France » et « dépts » (la touche
+        du fond passe de l'un à l'autre). Plus de téléchargement de tuiles ni de cache /osm : le code
+        OpenStreetMap n'est plus utilisé : supprimez osm.h et le dossier src/pngle de
+        votre dossier. Les tuiles déjà gardées en flash sont effacées à la première ouverture du FT8.
+v10.16 : carte FT8 : nouveau fond « dépts » : départements de France et provinces d'Espagne (les
+        contours de la page APRS · Départements), sur les pays, sans réseau. Numéros des départements
+        assez grands, limites en sombre, couleurs atténuées pour que les stations ressortent. Carte
+        centrée sur le QTH, rayon 250, 500, 1 000 ou 2 000 km (touches - et +). Touche du fond :
+        France -> dépts -> OSM -> pays.
+v10.15 : copie d'écran (page web, Drive) « image non compressée (mémoire) » : l'image et son
+        compresseur demandent environ 1,5 Mo d'un seul bloc de PSRAM, que les caches de pages et les
+        nouvelles cartes avaient morcelée. Avant la copie, les caches des autres pages (refaits au
+        besoin), l'image de la carte FT8 et les tampons des tuiles OSM (hors de leur page) sont
+        libérés ; le journal note le plus grand bloc libre obtenu.
+v10.14 : FT8, carte : nouveau fond « France » (par défaut), les cartes IGN du mode APRS (côtes,
+        routes, fleuves, villes), sans réseau : « - » France entière, « + » 200 km autour du QTH
+        (image locale de la carte APRS, si elle correspond au locator). Touche « Fond » : France →
+        OpenStreetMap → pays → France. Stations, cercles de distance et détails inchangés.
+v10.13 : « esp-aes: Failed to allocate memory » puis orbites non lues (-5) : la RAM interne (dont
+        les connexions sécurisées ont besoin) était grignotée par les nouveautés. Tableaux du FT8
+        (indicatifs, candidats, histogramme, carte), de la carte OpenStreetMap et du spectre déplacés
+        en PSRAM (environ 17 Ko de RAM interne rendus) ; la tâche des tuiles OSM s'arrête après 20 s
+        sans travail et rend sa pile de 12 Ko (elle redémarre à la demande).
+v10.12 : Spectre, firmware du poste UV-K5_OEFW-K5EXT10 : début de courbe tout en bas et ruptures
+        entre les paquets de mesures. Le BK4819 dormait entre deux balayages (économie d'énergie du
+        poste) : il est réveillé et stabilisé (30 ms) avant de mesurer, puis rendormi. Chaque paquet
+        commence par régler le premier point (filtre, PLL, AGC) et attend 8 ms avant la première
+        mesure. Banc de test PC : 63 vérifications réussies.
+v10.11 : Spectre (et FT8, gain, BLU) : le « moniteur hors échange » de la boucle principale lisait la
+        liaison série en même temps que la tâche radio attendait les mesures : les octets étaient
+        partagés entre les deux lecteurs (trames coupées, « reçu du poste hors échange »). Il ne lit
+        plus pendant un échange de la tâche radio.
+v10.10 : Spectre, firmware du poste UV-K5_OEFW-K5EXT9 : les réponses arrivaient corrompues (octets
+        « hors échange »). L'amplificateur audio du poste partage la prise du câble K1 avec la liaison
+        série : le couper au début du balayage et le rallumer à la fin abîmait les octets en cours
+        d'envoi. K5EXT9 attend que l'accusé soit parti avant de couper le son, envoie les mesures son
+        coupé et ne rallume le son que 10 ms après (et seulement s'il était allumé). La carte attend la
+        seconde réponse même si l'accusé s'est perdu.
+v10.09 : Spectre, avec le NOUVEAU firmware du poste UV-K5_OEFW-K5EXT8 : le poste acceptait le
+        balayage et le faisait pendant le traitement de la commande, interruptions coupées (réponse en
+        retard, poste qui ne répond plus, redémarrage). K5EXT8 accepte la demande tout de suite et
+        balaie au tick suivant, interruptions actives, puis envoie une seconde réponse 0x0610 avec les
+        points ; filtre VHF/UHF commuté seulement au changement de bande (plus rapide). Paquets de 64
+        points ; durée notée une fois dans le journal (« Spectre : 64 points mesurés en … ms »).
+        Les firmwares K5EXT4 à 7 restent acceptés (réponse directe). Protocole version 7 ; banc de test
+        PC : 63 vérifications réussies. Les messages demandent maintenant OEFW-K5EXT8.
+v10.08 : Spectre : le poste mettait plus longtemps que prévu à mesurer 128 points ; la carte
+        abandonnait avant sa réponse (statut -1), puis la réponse arrivait en retard (« reçu hors
+        échange »). Balayage par paquets de 32 points (le poste reste peu de temps occupé), délai
+        d'attente large (attente par point + 6 ms), réponse en retard avalée avant la demande
+        suivante.
+v10.07 : Spectre : une erreur de balayage (refus ou silence du poste, firmware sans 0x060F…) ne
+        s'affichait pas, la page restait sur « balayage… » ; elle se redessine maintenant dès que la
+        tâche radio arrête le balayage ou signale une erreur. Chaque échec est noté dans le journal
+        (« Spectre : balayage … : statut n, x octets reçus »).
+v10.06 : chien de garde encore déclenché pendant le décodage d'une tuile PNG : tâche des tuiles en
+        priorité 0 (elle partage le cœur 0 avec la tâche d'inactivité au lieu de la priver), pause
+        toutes les 16 lignes décodées, pause après chaque candidat du décodage FT8.
+v10.05 : redémarrage par le chien de garde pendant le chargement des tuiles OSM : le placement de
+        chaque tuile recalculait les 229 000 pixels de la carte (cœur 0 bloqué plusieurs secondes).
+        Colonnes et lignes calculées une fois par vue, copie directe ensuite ; pauses courtes entre
+        les tuiles et pendant le décodage FT8 (2 s) pour laisser respirer le cœur 0.
+v10.04 : carte OSM, « 0 / 8 tuiles (pas de réponse du serveur) » : le délai de lecture de la réponse
+        était de 10 millisecondes au lieu de 10 secondes (unité de setTimeout) ; la réponse du serveur
+        est maintenant attendue jusqu'à 10 s.
+v10.03 : carte FT8, fond OSM : les pays dessinés en attendant les tuiles étaient décalés de 180° en
+        longitude (on voyait le Pacifique) ; corrigé. Si la tâche des tuiles ne peut pas démarrer
+        (PSRAM ou RAM interne), la cause s'affiche sur la ligne du bas et dans le journal ; RAM
+        interne trop juste : tâche en PSRAM, tuiles alors non gardées en flash.
+v10.02 : PSRAM : chaque page visitée gardait une image de fond de 750 Ko (cache) ; après quelques
+        pages la PSRAM était pleine et la carte FT8 (pays et OpenStreetMap) ne pouvait plus se faire.
+        4 pages en cache au plus (les moins récemment vues sont libérées et refaites au besoin). Si la
+        mémoire manque encore, la carte l'écrit sur sa ligne du bas et dans le journal (« Carte FT8 :
+        mémoire PSRAM insuffisante… », avec le plus grand bloc libre).
+v10.01 : carte OpenStreetMap : les tuiles arrivaient mais l'image restait d'une seule teinte ; le
+        décodeur PNG utilise maintenant sa propre copie de miniz (src/pngle/miniz.c, noms préfixés)
+        au lieu de celle de la ROM de l'ESP32. Diagnostic dans le journal pour les 3 premières tuiles
+        de chaque vue (taille, réseau ou cache, nombre de couleurs, couleur du centre). Touches de
+        zoom de la carte FT8 : « - » et « + » lisibles (le signe moins s'affichait mal).
+v10.00 : carte OpenStreetMap : téléchargement des tuiles refait. Adresse du serveur trouvée par le
+        DNS du système, sinon par le DNS direct de l'iGate (1.1.1.1 puis 8.8.8.8), et gardée 10 min ;
+        connexion TLS vers cette adresse avec le nom du serveur (SNI), requête HTTP/1.1 écrite à la
+        main (réponses par morceaux acceptées). La cause d'un échec s'affiche tout de suite sur la ligne
+        du bas de la carte (pas de Wi-Fi, DNS, TLS, HTTP nnn, réponse non PNG) et dans le journal
+        (« Carte OSM : … »).
+v9.99 : FT8, carte : FOND OPENSTREETMAP (touche « Fond : OSM / pays » en haut à droite de la
+        carte ; OSM par défaut). Tuiles PNG téléchargées par le Wi-Fi (tile.openstreetmap.org), du
+        centre vers les bords, puis gardées dans la flash (LittleFS, dossier /osm ; cache vidé si la
+        flash devient presque pleine) : chaque tuile n'est demandée qu'une fois, ensuite la carte
+        s'affiche sans réseau. Projection Mercator centrée sur le QTH, zoom − / + (OSM 6 à 1, environ
+        250 à 10 000 km) ; pays dessinés dessous en attendant les tuiles ou sans réseau ; cercles de
+        distance vrais (tracés point par point sur la Terre) ; mention « © contributeurs
+        OpenStreetMap » ; ligne d'état « tuiles n / m » pendant le chargement. Fond « pays » :
+        l'ancienne carte azimutale. Décodage PNG : pngle (licence MIT, nouveau dossier src/pngle)
+        avec la décompression de la ROM de l'ESP32. Nouvelle tâche réseau « osm » (12 Ko).
+v9.98 : FT8, CARTE DES STATIONS (touche « Carte » / « Liste » de la page FT8) : carte azimutale
+        équidistante centrée sur le QTH (distances et directions justes), pays colorés comme la vue de
+        l'espace, cercles de distance ; zoom − / + : rayon 250, 500, 1 000, 2 000, 4 000 ou 10 000 km
+        (gardé). Une station est placée au centre de son carré locator dès qu'un de ses messages en
+        porte un (« CQ F1ABC JN18 », « F4GSC F1ABC JN18 ») ; ses messages suivants la rafraîchissent.
+        Points : vert (entendue il y a moins de 2 min), ambre (moins de 15 min), gris ; indicatif
+        affiché pour la dernière demi-heure ; QTH en rouge. Toucher une station : indicatif, locator,
+        distance, azimut, S/B, ancienneté, nombre de messages ; sinon nombre de stations et la plus
+        lointaine. « Effacer » vide aussi la carte.
+v9.97 : FT8 EN RÉCEPTION (touche « FT8 » des modes, page principale ; poste avec le firmware K5EXT3
+        ou plus pour la BLU, K5EXT7 conseillé) : le poste est réglé en USB sur 50,313, 144,174 ou
+        432,174 MHz (touche de bande) ; le son du haut-parleur arrive sur l'ADC de la carte (9 600 Hz)
+        et une tâche FT8 décode chaque tranche de 15 s alignée sur l'heure UTC (NTP) avec ft8_lib de
+        Kārlis Goba (licence MIT, nouveau dossier src/ft8 à copier avec le croquis). Liste : heure UTC,
+        S/B (dB, sur 2 500 Hz comme WSJT-X, à ±2 dB environ), DT, fréquence audio, message ; les plus
+        récents en haut ; appels CQ en vert, messages contenant votre indicatif en rouge. Barre de la
+        tranche en cours, nombre de messages et durée du dernier décodage, barre de volume, AGC et
+        Gain. Arrêter : le poste redémarre et reprend ses réglages. Un autre mode (APRS, SSTV, RTTY,
+        SAT, Spectre) remplace le FT8. Validé sur PC avec les enregistrements de test de ft8_lib
+        ramenés à 9 600 Hz et 12 bits : autant de décodages qu'à 12 000 Hz.
+        Les échantillons sont pris au passage dans la tâche audio par une macro autour de
+        #include "audio.h" (audio.h n'est pas modifié). Touches des modes : 10 (FT8 après RTTY).
+v9.96 : AGC : « tardif » devient « lent », « précoce » devient « rapide ». Panneaux AGC et Gain sur
+        une seule ligne (« AGC » puis auto / lent / rapide / arrêt ; « Gain » puis ses 4 valeurs), sans
+        ligne d'explication, dans la partie droite de l'écran (n'empiète plus sur le cadre de gauche).
+v9.95 : « Bip 1750 » devient l'ALARME au lever d'un satellite, déplacée de la page SAT vers
+        Réglages, onglet Poste : « Alarme au lever d'un satellite (SAT en morse) » : non / par la
+        carte (sortie audio, ampli BF) / par le poste (haut-parleur, firmware K5EXT2 ou plus) ; ◀ ▶,
+        essai joué à chaque changement. Les trois bips de 1750 Hz sont remplacés par « SAT » en morse
+        (··· ·− −), 800 Hz, point de 70 ms (environ 17 mots/min). Réglage précédent repris.
+v9.94 : AGC et Gain séparés : deux touches côte à côte avant Retour (APRS, SSTV, RTTY, SAT,
+        Spectre), « AGC auto / tardif / précoce / arrêt » et « Gain normal / max / −10 dB / −20 dB »
+        (« Gain fixe … » quand l'AGC est arrêté) ; chacune ouvre ses quatre choix au-dessus d'elle,
+        le panneau se ferme après le choix. Barres du bas resserrées en conséquence.
+v9.93 : SAT, BFO aligné sur « RX corrigée » : libellé sous le libellé (même police), touches sous la
+        fréquence, décalage sous l'écart. Gain : valeurs données par rapport au réglage d'origine du
+        poste (0 dB) : « max +4 dB » (préampli LNA à fond), −10 dB et −20 dB vrais (LNA −14 et −24 dB,
+        au lieu de −9 et −19 qui ne faisaient que −5 et −15 dB par rapport à l'origine). Firmware
+        UV-K5_OEFW-K5EXT7 (seule la table de gain change ; protocole 6).
+v9.92 : GAIN ET AGC du poste sur toutes les pages de modes (APRS, SSTV, RTTY, SAT, Spectre) : touche
+        « Gain » dans la barre du bas, avant Retour ; elle ouvre un panneau à deux rangées :
+          AGC  : auto (seuils d'origine 84 / 56 dB), tardif (100 / 72 dB : réduit le gain plus tard,
+                 signaux faibles), précoce (68 / 40 dB : plus tôt, signaux forts), arrêt (gain fixe) ;
+          Gain : normal (table d'origine), max (préampli LNA 0 dB), −10 dB, −20 dB (LNA −9 / −19 dB)
+                 = gain le plus haut que l'AGC utilise, ou gain fixe si l'AGC est arrêté.
+        La touche montre le réglage (« Gain », « Gain max », « AGC tardif », « Fixe −10 dB »…).
+        Réglages gardés (ceux de la V9.90 sont repris), envoyés au poste dès la liaison, rétablis
+        après chaque émission et redémarrage du poste. Barres du bas d'APRS, SSTV, RTTY et SAT
+        resserrées ; l'ancienne touche Gain de la page SAT (cadre de gauche) est retirée.
+        Firmware UV-K5_OEFW-K5EXT6 : 0x0611 avec un 2e octet (AGC), protocole version 6 ; la forme
+        à un octet de K5EXT5 reste acceptée. Banc de test PC : 61 vérifications réussies.
+v9.91 : SAT, BLU : « Accord » renommé « BFO ».
+v9.90 : GAIN DE RÉCEPTION du poste, avec le nouveau firmware UV-K5_OEFW-K5EXT5 (commande 0x0611
+        SET_GAIN) : touche « Gain » sur les pages SAT (sous « Bip 1750 ») et Spectre ; elle passe par
+          auto  : contrôle automatique de gain d'origine du poste ;
+          max   : gain maximum fixe, AGC coupé (signaux faibles des satellites, mesures du spectre
+                  plus régulières) ;
+          −10 dB, −20 dB : gain fixe réduit (préampli LNA du BK4819 à −9 / −19 dB), près d'un
+                  émetteur fort qui sature le poste.
+        Réglage gardé, envoyé au poste dès que la liaison existe, rétabli après chaque émission et
+        après un redémarrage du poste. Firmware K5EXT5 = K5EXT4 + 0x0611 (protocole version 5) ;
+        banc de test PC : 55 vérifications réussies.
+v9.89 : la balise APRS périodique ne part (et ne s'annonce) qu'en mode APRS : plus de message
+        « Balise : activer d'abord le mode APRS » dans les autres modes (SAT…). En-tête : QRA locator
+        avant l'indicatif sur toutes les pages. SAT : « Vue de l'espace » retiré ; barre de volume sans
+        le texte « souffle, pas de signal… » (barre plus longue, S/B gardé) ; BLU : « Accord » et sa
+        valeur ne se chevauchent plus.
+v9.88 : ANALYSEUR DE SPECTRE (touche « Spectre » à côté de Scan, page principale), avec le nouveau
+        firmware du poste UV-K5_OEFW-K5EXT4 (commande 0x060F SCAN : le poste balaie lui-même jusqu'à
+        128 points par demande, niveau de chaque point en dB). Réglages gardés :
+          centre : fréquence du poste (touche « Centre ») ou déplacé par ◀ ▶ (un quart de plage) ;
+          plage : 50, 100, 200, 500 kHz, 1, 2, 5, 10, 20, 50 MHz (− et touche Plage) ;
+          pas : 2,5 à 500 kHz (11 à 730 points ; pas ajusté si la plage change) ;
+          résolution : filtre du récepteur 25 kHz ou 12,5 kHz ;
+          vitesse : attente par point 1 ms (rapide), 3 ms (normale), 8 ms (précise).
+        Affichage : courbe de -140 à -40 dBm, maximum gardé (ambre, « Max »), chute d'eau des 80
+        derniers balayages, pic, nombre de points et durée du balayage. Toucher la courbe : marqueur
+        (fréquence et niveau) ; « Centrer » le prend comme centre ; « Régler » met le poste sur le
+        marqueur (mémoire vive) et arrête le balayage pour écouter. Son du poste coupé pendant les
+        mesures ; refusé pendant un suivi satellite, en APRS / SSTV / RTTY et en émission.
+        Firmware K5EXT4 = K5EXT3 + 0x060F (protocole version 4) ; banc de test PC : 47 vérifications
+        réussies. Les messages demandent maintenant OEFW-K5EXT4.
+v9.87 : SAT, en-tête : le titre ne chevauche plus « Quansheng 2026 V9.xx » (« SAT · ISS · FM » ; le
+        détail du mode est dans le cadre de droite). ISS : NORAD retiré de la ligne du nom (place
+        pour le menu).
+        ISS, mode AUTOMATIQUE par défaut (première ligne du menu déroulant, « Auto · … ») : pendant
+        un passage suivi, si rien n'est entendu depuis 20 s, le poste écoute brièvement les autres
+        descentes de l'ISS (437.800 répéteur, 145.800 voix, 145.825 APRS, Doppler corrigé) et passe
+        sur celle qui porte un vrai signal (la plus forte) ; recherche au plus toutes les 20 s. Sur
+        145.800, un signal continu de plus de 40 s est reconnu comme une image SSTV. Choisir un mode
+        dans le menu repasse en manuel ; « Automatique » y revient. Les autres satellites n'ont
+        qu'un mode (FM, BLU, APRS…), pris dans la liste.
+v9.86 : SAT, liste des satellites : un toucher choisit le satellite (retour à la page SAT) ; un appui
+        de plus d'une seconde le choisit ET règle le poste (le suivi démarre, fréquences corrigées
+        envoyées au poste ; si le suivi tourne déjà, il passe sur ce satellite).
+        ISS : une seule ligne dans la liste et une seule étape avec les flèches ; le mode se choisit
+        dans un menu déroulant à côté de la pastille de mode (page SAT) : répéteur FM (V/U), phonie
+        équipage, simplex 145.800, APRS 145.825, SSTV (écoute), avec leurs fréquences. Le choix est
+        gardé ; l'alerte de lever ne sonne plus qu'une fois pour l'ISS.
+v9.85 : RÉCEPTION BLU (USB) en mode SAT, avec le nouveau firmware du poste UV-K5_OEFW-K5EXT3 :
+        RS-44, AO-7 et AO-73 se suivent maintenant en réception (descente en USB, Doppler corrigé dès
+        50 Hz d'écart). Touches d'accord dans la bande du transpondeur : −1 kHz, −100 Hz, 0, +100 Hz,
+        +1 kHz (±30 kHz). Pas d'émission en BLU (le poste ne sait pas émettre en BLU).
+        Firmware K5EXT3 = K5EXT2 + commande 0x060D SET_MODE (0 normal, 1 BLU USB : démodulateur USB,
+        AFC coupé, bande étroite, écoute permanente) ; radio FM et AirCopy retirées pour faire de la
+        place ; protocole version 3. Corrigé aussi : après les bips 1750 Hz pendant une réception, le
+        son reçu restait coupé jusqu'à la réception suivante.
+        Bip 1750 : la touche choisit « non », « carte » (sortie audio de la carte, ampli BF) ou
+        « poste » (haut-parleur du poste, firmware K5EXT2 ou K5EXT3).
+        Banc de test PC : 37 vérifications réussies.
+v9.84 : bip 1750 Hz du poste : pendant les 1,35 s des bips le poste ne répond plus à la liaison ; la
+        carte attend la fin avant d'envoyer la correction Doppler suivante (plus de « pas de réponse
+        du poste, nouvelle session » au lever). Firmware K5EXT2 inchangé, testé sur banc PC (vrai
+        extcmd.c, trames construites comme par la carte) : 23 vérifications réussies.
+        Vue de l'espace : couleurs des pays plus vives et plus contrastées (jaune, vert, orange,
+        violet, turquoise), mer plus claire, côté nuit et bord du globe moins sombres, frontières
+        plus marquées.
+v9.83 : bip 1750 Hz au lever du satellite joué par le HAUT-PARLEUR DU POSTE, sans émettre, avec le
+        nouveau firmware du poste UV-K5_OEFW-K5EXT2 (commande étendue 0x060B PLAY_TONE : fréquence,
+        durée, nombre, silence). Avec l'ancien firmware K5EXT1, la carte garde l'ancienne façon (sortie
+        audio de la carte). Mettre « Bip 1750 » sur « oui » joue aussitôt un essai.
+        Firmware K5EXT2 : même base que K5EXT1 (DualTachyon 6f8afac + commandes étendues, reconstruit
+        à l'identique, octet pour octet), plus la commande 0x060B ; protocole version 2.
+v9.82 : page SAT, touche « Bip 1750 : oui / non » (en haut à gauche du cadre de gauche, « non » par
+        défaut) : au lever du satellite choisi au-dessus du QTH, trois bips de 1750 Hz (0,3 s) envoyés par la
+        carte sur sa sortie audio vers le poste, sans jamais actionner le PTT ; message vert à l'écran.
+        ATTENTION : le VOX du Quansheng doit être arrêté, sinon ce son ferait émettre le poste.
+v9.81 : page SAT, vue de l'espace : chaque pays dans sa couleur (5 teintes, deux voisins jamais de la même
+        couleur) avec ses frontières plus sombres. Nouveau fichier pays.h (177 pays, Natural Earth,
+        domaine public, grille 0,5°) qui remplace terre.h (ce dernier n'est plus utilisé : il peut être
+        supprimé du dossier).
+v9.80 : page SAT : « Prochain passage dans … » / « Passage en cours : reste … » remonté sous D (km),
+        aligné avec lui, dans la même petite police ; « RX corrigée » / « TX corrigée » descendues d'autant.
+v9.79 : page SAT : « D (km) » et « V (km/h) » dans la police de la ligne des fréquences nominales, D
+        aligné sous « RX » et V sous « TX » ; « RX corrigée » / « TX corrigée » descendues d'une fois
+        et demie la hauteur de leur libellé.
+v9.78 : page SAT : « D (km) / V (km/h) » juste sous la ligne des fréquences nominales (RX … · TX …) ;
+        « RX corrigée » / « TX corrigée » descendues d'une hauteur de police, libellés en jaune-orangé ;
+        ligne « Passage en cours / Prochain passage » centrée dans le cadre.
+v9.77 : page SAT : « RX corrigée » et « TX corrigée » en colonnes alignées (libellés, fréquences alignées
+        à droite, MHz, écarts alignés à droite), bloc centré dans le cadre. Journal : en cas d'échec de la
+        lecture de l'orbite ou du DNS de l'iGate, niveau Wi-Fi et mémoire interne libre (diagnostic).
+v9.76 : page SAT : ligne des fréquences nominales, lignes « RX corrigée » / « TX corrigée » et ligne
+        « D (km) / V (km/h) » centrées sur la largeur du cadre de droite ; D et V juste sous RX / TX.
+v9.75 : priorité au mode demandé au démarrage : quand le mode SAT est demandé (ou la page SAT ouverte)
+        et que l'orbite du satellite n'est pas encore lue, le réseau lui est réservé : l'iGate (et les
+        stations d'Internet) et les orbites de la liste des satellites attendent qu'elle soit lue
+        (Réglages › APRS › iGate : « en attente : orbite du satellite (SAT) d'abord »). Nouvel essai de
+        lecture de l'orbite toutes les 20 s au lieu de 2 min pendant cette attente.
+v9.74 : page SAT : vue de l'espace au démarrage (toucher : vue du ciel) ; pastille du mode centrée sur
+        la hauteur du nom ; lignes « RX corrigée » et « TX corrigée » centrées dans le cadre, avec dessous
+        « D (km) » et « V (km/h) » ; ligne « Orbite : … » supprimée (l'état ne s'affiche qu'en cas de
+        problème).
+v9.73 : page SAT : « RX corrigée » et « TX corrigée », chacune sur une ligne avec la fréquence (grande
+        si la place le permet) et l'écart Doppler en kHz ; TX en rouge pendant l'émission. Vitesse
+        radiale en km/h.
+v9.72 : page SAT : « Descente » devient « RX » et « montée » « TX » (ligne des fréquences et colonnes de
+        la liste des satellites).
+v9.71 : page SAT : la touche « Armer SO-50 » devient « RX » (vert) / « TX » (rouge) : toucher passe en
+        émission (PTT de la carte, micro branché sur l'interface) sur la fréquence montante corrigée,
+        retoucher revient en réception. Refusée si le suivi n'est pas démarré, pour un satellite en
+        réception seule ou BLU. SO-50 : « Armer 74 Hz » en haut à droite du cadre de gauche.
+        Orbite plus rapide : celle déjà lue pour la liste des satellites (moins de 12 h) est prise
+        aussitôt, sans Internet ; si la liste est en cours de lecture, le satellite choisi passe avant.
+v9.70 : page SAT, cadre de droite :
+        - courbe de l'élévation prévue pendant le passage en cours ou prochain (heure de lever à gauche,
+          de coucher à droite, échelle 0 à 90°, élévation maximale indiquée), et en surimpression
+          l'élévation du moment (trait vertical et point vert avec la valeur) pendant le passage ;
+        - S-mètre du poste (11 segments, points S et dBm, « bruit » sans porteuse) à la place de la
+          ligne « Signal » ; lignes « Suivi actif » et « Suivi arrêté » supprimées (une seule ligne
+          d'état : un problème s'il y en a un, sinon l'orbite utilisée).
+v9.69 : page SAT : mode de transmission du satellite choisi affiché à côté de son nom (pastille FM
+        verte, APRS bleue, SSTV violette, BLU ambre, avec « phonie FM », « APRS 1200 bauds »,
+        « image SSTV (réception) », « BLU, transpondeur linéaire ») et dans le titre « SAT · nom · mode ».
+v9.68 : APRS, barre « Volume » : pendant l'émission de la balise, « émission : pas de mesure » ; la crête
+        mesurée pendant l'émission (notre propre son qui revient sur l'entrée audio) est oubliée 0,4 s
+        après la fin : le pourcentage affiché ensuite est celui de la prochaine station reçue.
+v9.67 : panneau « Affichage » : les cases ne réagissaient pas sur la carte de France (le toucher était
+        pris pour un glissé de la carte) ; et sur les deux cartes, la carte est maintenant redessinée en
+        entier après chaque case (le fond gardé en mémoire n'était pas refait). Zones de toucher
+        par page : 160 au lieu de 80 (sur les pages chargées, les dernières, dont le panneau, étaient perdues).
+v9.66 : cartes, panneau « Affichage » : les trois cases « Reçue < 30 min / < 2 h / plus ancienne »
+        sont remplacées par une seule case « Reçue par le poste » (tous âges), avec rappel des couleurs
+        (vert < 30 min, ambre < 2 h, gris plus ancienne). Panneau : 6 lignes plus hautes.
+v9.65 : suivi de propagation, touche « Effacer tout » (liste, deux appuis en 3 s) : toutes les mesures
+        enregistrées sont effacées (fichiers /prop/*.bin), ainsi que les alertes ; la liste des stations
+        suivies est gardée et l'enregistrement reprend à la prochaine réception.
+v9.64 : suivi de propagation : « relais » remplacé par « digipeater » (colonne Reçue : « direct » ou
+        « digipeater », courbes : « gris : par un digipeater »). Un digipeater qui émet sa propre balise
+        « via » lui-même (son indicatif marqué « * » dans le chemin) est compté comme reçu en direct.
+v9.63 : suivi de propagation : liste remise en colonnes (signal en points S, dBm, « direct » ou
+        « relais », dernière réception, réceptions 24 h, tendance) : plus de texte qui se chevauche.
+        Nouvelle touche « Toutes les courbes » : toutes les stations suivies sur la même courbe, une
+        couleur chacune (mesures directes), légende en haut avec le nombre de mesures de chaque station ;
+        mêmes fenêtres de temps (1 h à 1 mois). « Liste » pour revenir.
+v9.62 : suivi de propagation, alertes. Page Suivi (liste), touches :
+        - « Alerte : +3 / +6 / +9 dB / arrêt » (+6 par défaut) : quand une station suivie est reçue en
+          direct à un niveau dépassant sa moyenne des 24 h (au moins 3 mesures) d'au moins ce seuil :
+          message vert en bas de l'écran, ligne au journal, ligne de la station surlignée en vert
+          pendant une heure, « Dernière alerte » affichée sous la liste.
+        - « Courriel : oui / non » : l'alerte est aussi envoyée par courriel, par le même chemin que les
+          notifications (script Google, voir NOTIF_Google.txt) ; le programme PC Outils la signale aussi.
+        Une alerte par heure et par station, sauf si l'écart grandit encore de 3 dB.
+v9.61 : suivi de propagation. Page APRS, nouvelle touche « Suivi » :
+        - Liste des stations suivies (12 au plus) : indicatif, signal actuel (points S et dBm, vert si
+          reçue en direct depuis moins d'une heure), dernière réception, nombre de réceptions en 24 h,
+          tendance (dernier niveau comparé à la moyenne des 24 h : ▲ en hausse, ▼ en baisse, = stable).
+        - Toucher une station : courbe du signal reçu en fonction du temps, fenêtre au choix 1 h, 4 h,
+          6 h, 12 h, 24 h, 2 j, 4 j, 1 semaine, 1 mois ; échelle S1 à S9+40 ; mesures directes en vert
+          (reliées si moins de 45 min d'écart), reçues par un relais en gris (niveau du relais), reçues
+          sans mesure (Baofeng) en petits traits en bas ; min, max et moyenne sur la période.
+          Touches « Liste » et « Ne plus suivre » (deux appuis).
+        - Ajouter une station : APRS › toucher la station (Fiche) › « Suivre (propagation) » ; le même
+          bouton la retire.
+        Mesures enregistrées dans la mémoire de la carte (/prop/<indicatif>.bin, 31 jours gardés),
+        conservées après un redémarrage. Niveau : S-mètre du Quansheng en mode APRS (v9.58).
+        Page APRS : touches du bas réarrangées pour faire place à « Suivi ». Nouveau fichier prop.h.
+v9.60 : APRS : votre propre balise n'apparaît plus dans la liste au moment où vous l'émettez (le son
+        envoyé au micro du poste revenait sur l'entrée audio et était décodé, puis envoyé par l'iGate).
+        Trames de votre indicatif sans relais, pendant l'émission et 1,5 s après : ignorées. Si un
+        digipeater répète votre balise (F5ZHO-3…), elle apparaît toujours, « via » ce relais : c'est la
+        preuve que vous êtes entendu.
+v9.59 : Réglages : trois onglets (Poste, APRS, Wi-Fi) ; l'onglet APRS a deux sous-onglets :
+        « Paramètres » (le contenu APRS habituel, en petite police, lignes plus serrées) et « iGate »
+        (l'ancien onglet iGate). Petite police aussi pour l'onglet iGate.
+v9.58 : APRS › liste : colonne « Signal » après Distance : niveau de la dernière trame reçue de chaque
+        station en points S (S0 à S9, S9+10…), même échelle et même étalonnage que le S-mètre de la page
+        principale (réglage S9). Vert au-dessus de S9, blanc de S5 à S9, ambre en dessous ; « — » sans
+        mesure (Baofeng, ou trame reçue avant le passage en mode APRS). En mode APRS, le niveau est
+        maintenant demandé au Quansheng 2,5 fois par seconde ; pour chaque trame décodée, la plus forte
+        mesure avec porteuse des 3 dernières secondes est retenue.
+v9.57 : Réglages › iGate remis en page : petite police, une ligne par réglage avec ses touches à
+        droite, état (identifiant et serveur, connexion, envoyées, stations d'Internet) aligné dessous.
+        Correction : en changeant d'onglet dans Réglages (et en passant de la vue à la liste sur la
+        page SAT), des fonds de boutons de l'onglet précédent restaient affichés (fond de page gardé en
+        mémoire) ; il est maintenant refait.
+v9.56 : Réglages › APRS, « Altitude de la station » : réglage au mètre (− / + par pas de 1 m, appui
+        tenu : défile) et saisie directe au pavé en touchant la valeur (0 à 5000 m). « − » sous 0 m :
+        altitude non envoyée. (Avant : pas de 5 m.)
+v9.55 : cartes France et Départements, touche « Affichage » : panneau à droite (sur la liste des
+        départements ; sur le bord droit de la carte de France) qui sert de légende et de cases à cocher :
+        reçue par le poste < 30 min (vert), < 2 h (ambre), plus ancienne (gris), Internet seulement
+        (bleu), iGates (violet, même réglage que Réglages › iGate), trajets (rouge), noms des stations ;
+        ma station toujours affichée. Toucher une ligne : affichée / masquée ; choix gardés en mémoire.
+        Retoucher « Affichage » ferme le panneau. La légende posée sur la carte (v9.54) est retirée.
+        Carte de France : touches du bas un peu plus étroites pour faire place à « Affichage ».
+v9.54 : correction d'un plantage (redémarrage « plantage ») à la réception des stations d'Internet :
+        l'heure était lue dans une section protégée (verrou interdit à cet endroit).
+        Légende sur les cartes France et Départements : rond vert / ambre / gris = reçue par le poste
+        (< 30 min, < 2 h, plus ancienne), rond bleu = sur Internet seulement, losange violet = iGate,
+        losange ambre = ma station, trait rouge = trajet (bleu et violet seulement s'ils sont affichés).
+v9.53 : iGate, « nom introuvable (DNS) » : quand le DNS de la box ne trouve pas l'adresse du serveur
+        APRS-IS, la carte la demande directement aux résolveurs publics 1.1.1.1 (Cloudflare) puis
+        8.8.8.8 (Google). Journal : DNS de la box utilisé, adresse trouvée et par qui.
+v9.52 : iGate, « serveur injoignable » : la carte essaie maintenant trois serveurs l'un après l'autre
+        (euro.aprs2.net, rotate.aprs2.net, rotate.aprs.net), en cherchant d'abord l'adresse IP, et
+        affiche la cause dans Réglages › iGate › État et au journal : « nom introuvable (DNS) » ou
+        « pas de réponse » avec l'adresse IP essayée. Serveur utilisé affiché sur la ligne Identifiant.
+v9.51 : stations APRS d'Internet sur les cartes France et Départements. Réglages › iGate :
+        - « Stations d'Internet sur les cartes, rayon » (◀ ▶) : aucune, 50, 100, 200 (par défaut),
+          300, 500 km autour du QTH, ou toute la France. La carte demande au serveur APRS-IS
+          (euro.aprs2.net) les stations de cette zone : elles s'affichent en ronds bleus, à côté des
+          stations reçues par la radio (vert / ambre / gris), qui ne sont pas dessinées deux fois.
+          Ce qui est bleu est actif mais n'a pas été entendu par votre poste.
+        - « Afficher les iGates » (Oui / Non) : iGates en losanges violets (repérés par leur symbole
+          ou parce qu'ils relaient des trames vers Internet), ou masqués.
+        Noms affichés quand la place le permet (carte France zoomée, Départements à partir du zoom x2,9).
+        Stations effacées après 3 h sans nouvelles ; 400 au plus (les plus anciennes remplacées).
+        Rien n'est émis sur la radio. Nouveau fichier igsta.h.
+v9.50 : iGate APRS. Réglages, nouvel onglet « iGate » :
+        - « iGate : stations reçues envoyées sur Internet » (Marche / Arrêt) : chaque station reçue sur
+          144,800 (en direct ou par un relais) est envoyée au réseau APRS-IS (serveur euro.aprs2.net,
+          port 14580) et apparaît sur aprs.fi avec votre indicatif comme iGate (qAR). Règles habituelles :
+          pas de trames NOGATE / RFONLY / TCPIP, ni de requêtes, doublons écartés pendant 30 s.
+        - « Ma balise sur Internet » (Marche / Arrêt) : votre position (celle de la balise radio :
+          QRA locator, symbole, commentaire, altitude) envoyée directement sur Internet toutes les 30 min,
+          la première une minute après la mise en marche, même si aucun relais ne vous entend.
+        - État de la connexion, nombre de stations et de balises envoyées, dernière station, et touche
+          « Reconnecter ». Code d'accès (passcode) calculé à partir de l'indicatif, jamais affiché.
+        Réception seule : rien n'est renvoyé d'Internet vers la radio. Le poste doit être en mode APRS
+        pour recevoir les stations ; la balise sur Internet n'a besoin que du Wi-Fi.
+        Nouveau fichier igate.h.
+v9.49 : page SAT, liste des satellites : touche « Filtre » (à la place des flèches ◀ ▶ quand la liste
+        est affichée) : « Tous », « Sans BLU » (FM, APRS, SSTV) ou « BLU seule », à chaque appui.
+        Le choix est gardé en mémoire et vaut aussi pour le bip et le message de lever d'un satellite.
+v9.48 : page SAT, liste des satellites rangée par heure de passage : passages en cours d'abord, puis
+        par heure de lever ; satellites sans orbite à la fin.
+        Lever d'un satellite au QTH (élévation > 0°) : message vert en bas de l'écran (« AO-123
+        visible du QTH : él. max 45°, jusqu'à 16:53 »), ligne au journal, et bip sur le PC avec le
+        programme Quansheng_ESP32 Outils 1.7 (case « Bip … satellite », page /sat/lever de la carte).
+        Une fois par passage et par satellite (l'ISS une seule fois pour ses cinq lignes). Les orbites
+        de la liste sont maintenant lues au démarrage (Wi-Fi) et les passages calculés en permanence,
+        liste affichée ou non. La carte n'a pas de haut-parleur : le bip est joué par le PC.
+v9.47 : page SAT, touche « Liste » (à côté de « Orbite », qui devient « Vue » pour revenir) : liste
+        des satellites avec le mode (FM, APRS, SSTV, BLU), la fréquence descendante et montante, le
+        passage en cours ou prochain (heures locales de lever et de coucher, minutes restantes s'il
+        est proche, « demain » sinon), l'élévation maximale du passage et l'élévation actuelle, et
+        une remarque. Ligne verte : satellite au-dessus de l'horizon maintenant ; ambre : passage
+        dans moins de 15 min ; trait ambre à gauche : satellite choisi. Toucher une ligne choisit ce
+        satellite et revient à la vue. Orbites lues sur Celestrak (une par satellite, toutes les
+        12 h, Wi-Fi), passages calculés par la tâche radio un satellite à la fois.
+        Satellites ajoutés : PO-101 (FM, selon horaire, 141,3 Hz), AO-123 (FM, 67 Hz), et pour
+        l'écoute avec un poste BLU : RS-44, AO-7 (au soleil), AO-73. Le suivi Doppler (Démarrer)
+        reste pour la FM : il est refusé pour un satellite BLU, dont la liste donne les passages.
+v9.46 : page SAT, nouveau choix « ISS simplex » : phonie FM de l'ISS en simplex, écoute et émission
+        sur 145,800 MHz, sans ton ; chaque sens a sa propre correction Doppler (à l'émission, la
+        fréquence envoyée est décalée pour arriver juste sur 145,800 à bord).
+v9.45 : page SAT, nouveau choix « ISS phonie » (flèches ◀ ▶) : la phonie FM de l'équipage de l'ISS,
+        écoute sur 145,800 MHz et émission sur 145,200 MHz (région 1, Europe), sans ton, avec la
+        correction Doppler. « ISS SSTV » (même fréquence d'écoute, réception seule) reste à part.
+v9.44 : page SAT, vue de l'espace : toucher le cadre de gauche fait passer de la vue du ciel au globe
+        terrestre vu de l'espace, centré sous le satellite (continents, jour / nuit, méridiens et
+        parallèles tous les 30°), avec la zone de visibilité du satellite (cercle vert : toute station
+        dedans peut le recevoir), sa trace au sol 46 min avant (gris) et après (ambre), la station
+        (QTH), reliée au satellite quand il est au-dessus de l'horizon, et en bas la latitude, la
+        longitude et l'altitude du satellite. Toucher de nouveau : retour à la vue du ciel.
+        Nouveau fichier terre.h (continents, Natural Earth, domaine public).
+v9.43 : atelier /k5, programmation du firmware : la réponse du bootloader (0x051A) porte un code à
+        l'octet 10 ; il valait 1 pour chaque bloc (réponse identique, adresse non renvoyée) et la
+        programmation était quand même annoncée « réussie » alors que le poste gardait son ancien
+        firmware. Les blocs refusés sont maintenant comptés ; s'ils sont la majorité, la page
+        affiche un ÉCHEC avec le code, et conseille un outil de flashage sur PC par la Passerelle
+        USB. Fichier modifié : k5outils.h.
+v9.42 : Quansheng : détection des commandes étendues (0x0601) : 3 essais de 400 ms quel que soit le
+        nom annoncé par le poste (avant : un seul si le nom ne commençait pas par « OEFW ») ; un
+        firmware modifié qui porte un numéro « officiel » (ex. 2.01.36) est ainsi reconnu.
+        Fichier modifié : quansheng.h.
+v9.41 : trajets APRS : l'effacement (Effacer de la page APRS, et maintenant aussi Effacer de la page
+        Départements) supprime aussi tout de suite le fichier /trajets.bin : avant, un redémarrage
+        dans les 2 minutes faisait revenir les anciens trajets. Fiche d'une station : touche
+        « Effacer le trajet » (cet indicatif seulement).
+v9.40 : Réglages › Poste : nouvelle ligne « Batterie du poste » (Quansheng). Toucher la valeur ouvre
+        le pavé : saisir la tension mesurée au voltmètre aux bornes de la batterie (ex. 7.78) ;
+        la carte en déduit un facteur d'étalonnage (gardé) appliqué à toutes les mesures
+        suivantes (S-mètre, Infos). − / + retouchent au centième de volt ; 0 au pavé annule
+        l'étalonnage. La ligne « Tension 3,3 V de la carte » ne concerne que l'ESP32.
+v9.39 : écran principal (Quansheng) : tension de la batterie au-dessus du S-mètre (« Batt. 7,44 V »,
+        gris ; ambre sous 35 %, rouge sous 15 % ; « · charge » en vert pendant la charge), mise à
+        jour chaque minute. Toucher le S-mètre : niveau en dBm, puis batterie (V, ≈ %) et courant
+        de charge (valeur brute renvoyée par le poste, 0 hors charge).
+v9.38 : Réglages › Poste : toucher la valeur « Tension 3,3 V de la carte » ouvre le pavé numérique :
+        saisir 3.297 (ou 3297 en mV) puis OK. Les touches − / + restent pour retoucher au mV.
+v9.37 : Réglages › Poste : nouvelle ligne « Tension 3,3 V de la carte (mesurée) », de 3,000 à
+        3,600 V au millivolt (3,300 V par défaut ; appui tenu sur − / + pour défiler). Les tensions
+        mesurées par la carte (Essais audio : crête à crête et repos) sont corrigées dans le même
+        rapport et affichées au millivolt.
+v9.36 : batterie du Quansheng : le poste répondait (ex. « 2A 05 04 00 D8 07 00 00 ») mais la valeur
+        (0x07D8 = 2008) était rejetée : c'est la mesure brute du convertisseur, pas des centièmes
+        de volt. Tension calculée comme le poste : brute × 760 / étalonnage n° 3 (EEPROM 0x1F40),
+        affichée sur la page Infos (« batterie : 7,xx V ≈ nn % ») et notée au journal.
+v9.35 : agenda Google retiré (application simplifiée) : plus de lecture de l'agenda, plus de bandeau
+        « Agenda » sur l'écran principal, ni sous l'horloge à aiguilles, ni sur la page Météo
+        (titre « Date, heure et météo »). Le script Google (AGENDA_URL de secrets.h) reste utilisé
+        pour les notifications par courriel et les copies vers Google Drive ; la page Infos
+        indique « Script Google : présent ». Pour retrouver l'agenda : AGENDA_ACTIF = true dans
+        Quansheng_ESP32.ino.
+v9.34 : copies d'écran (PC, Drive, téléphone) : « COPIE D'ÉCRAN : ÉCHEC (MÉMOIRE) » sur une carte
+        détaillée (zoom, trajets) : l'image comprimée dépassait la place réservée (700 Ko). Place
+        portée à la taille de l'image brute + 64 Ko, et filtre PNG « Sub » (images en général plus
+        petites, envoi plus rapide). En cas d'échec, la cause exacte est écrite dans le journal
+        et la page web l'affiche au lieu d'attendre 90 s.
+v9.33 : télémesure : profil automatique des traceurs Skytracker WB8ELK (pico-ballons, destination
+        APELK…) tant que la station n'envoie pas ses définitions : base 91 du commentaire
+        décodée en Tension (×0,01 V), Temp. (−273 °C), Satellites, Indic. 1 et 2 ; la fiche
+        indique « Skytracker WB8ELK (profil) ». De vraies définitions PARM / UNIT / EQNS reçues
+        remplacent le profil. Trajets des stations mobiles (ligne rouge) aussi sur la carte de
+        la page Départements.
+v9.32 : fiche d'une station APRS : toucher un indicatif dans la liste de la page APRS ouvre sa fiche
+        (avant : la carte ; touche « Voir sur la carte » sur la fiche). On y trouve symbole, âge,
+        nombre de trames, relais, position, distance et cap depuis votre station, département,
+        altitude et vitesse verticale (montée / descente en m/s, d'une trame à l'autre), vitesse
+        et cap (positions « ccc/sss », compressées et Mic-E), longueur du trajet, commentaire
+        complet (tension, température… des ballons) et la télémesure décodée : trames « T# »
+        (5 voies analogiques et 8 bits), télémesure base 91 du commentaire (« |…| »), et
+        définitions envoyées par la station (PARM. noms, UNIT. unités, EQNS. coefficients
+        a·x²+b·x+c, BITS. sens et nom du projet). Sans définitions : valeurs brutes. Page web
+        /aprs : télémesure et commentaire dans la fiche de chaque station.
+v9.31 : trajets APRS : chaque nouvelle position d'un indicatif qui se déplace (plus de 30 m) est
+        enregistrée (120 dernières positions, 60 indicatifs) et tracée en ligne rouge, avec un point
+        à chaque position, sur la carte France de l'écran et sur la page web /aprs (OpenStreetMap).
+        Fiche d'une station sur /aprs : nombre de positions et lien « enregistrer (GPX) »
+        (/trajet.gpx?nom=…, pour Google Earth, OsmAnd…). Trajets gardés dans /trajets.bin
+        (redémarrage) ; la touche Effacer de la page APRS (deux appuis) les efface aussi.
+v9.30 : notifications APRS : nouvelle case « Aussi pour les ballons » (page /notif), sans connaître
+        leur indicatif : courriel pour toute station au symbole APRS ballon (/O), ou dont
+        l'altitude transmise (/A=) atteint le seuil choisi (2000 m par défaut ; 0 = symbole seul).
+        Sujet « APRS : ballon KE2DRJ-1 reçu (12345 m) » ; même délai que les autres alertes.
+v9.29 : page Réglages en trois onglets :
+        - Poste : durée de la salve 1750 Hz, niveau audio émis, niveau de S9 du S-mètre, gain du
+          micro (Quansheng) ; touche Essais audio ;
+        - APRS : indicatif et SSID, chemin, symbole, altitude, préambule, et désormais aussi la
+          fréquence APRS (VHF 144,800 / UHF 432,500), la puissance en mode APRS (H / L) et la
+          balise automatique (arrêt, 10, 20, 30, 60 min), les mêmes que sur la page APRS ;
+        - Wi-Fi : état de la connexion et signal, adresse IP et nom .local, réseau utilisé
+          (enregistré ici ou secrets.h, jamais affiché en clair), touches Réseau…, Mot de passe…,
+          Reconnecter et « Réseau de secrets.h » (oublie le réseau enregistré).
+v9.28 : scan du Quansheng (firmware à commandes étendues) : touche « Scan » sur l'écran principal,
+        sous les flèches (bleue « Arrêt du scan » pendant le scan), et cadre « Poste : scan » de la
+        page /mobile. Même effet qu'un appui long sur ✱ (mode canal : canaux cochés Scan ; mode
+        fréquence : balayage au pas) ; l'arrêt envoie EXIT. Réponse du poste affichée (firmware
+        d'origine : « sans commandes étendues »). Avertissement si le squelch est à 0. Toute
+        écriture dans le poste le fait redémarrer et arrête le scan. Pages web /scan?on=1|0 et
+        /scan/etat. Flèches de l'écran principal un peu moins hautes.
+v9.27 : page web /memoires (lien « Mémoires des canaux » de la page d'accueil, outil du programme PC
+        1.6) : éditeur des canaux dans un tableau (canal, nom, RX, TX ou « = RX », RX seul, CTCSS
+        émis et reçu, puissance, largeur, scan ; DCS gardé tel quel). « Lire le poste » lit tous
+        les canaux, « Écrire dans le poste » programme le tableau (canaux absents effacés,
+        sauvegarde automatique avant, comme MÉMOIRES › ÉCRIRE), « Enregistrer sur la carte »,
+        « Sauver sur le PC » (.json, même format que l'export), « Exporter » (.csv pour le
+        tableur), « Ouvrir un fichier du PC ». Contrôle des bandes et des numéros en double avant
+        écriture, progression et résultat réel de l'échange. Nouvelles pages /mem/etat,
+        /mem/lire, /mem/ecrire ; nouveau fichier memoires_page.h.
+v9.26 : page Réglages (Outils › Réglage) : nouvelle ligne « Gain du micro (Quansheng, menu MIC) »,
+        de 0 à 4, lue dans le poste (EEPROM 0x0E77) et écrite avec le réglage suivant, comme le
+        squelch (le poste redémarre). Utile avec un micro électret extérieur sur la prise K1 :
+        4 conseillé. La page Infos affiche toujours « GAIN MICRO ». Lignes de la page un peu
+        resserrées pour faire la place.
+v9.25 : images APRS consultables hors de la maison : la carte envoie toutes les N minutes (15 min
+        à 6 h, réglage sur la page /mobile, cadre « Hors de la maison ») les images Départements,
+        Indicatifs (5 pages au plus) et Stations (France entière) au script Google, qui les range
+        sous un nom fixe dans le dossier Drive « Quansheng_APRS » (chaque envoi remplace le
+        précédent). Page de consultation : adresse du script suivie de ?vue=1. Bouton « Envoyer
+        maintenant », état du dernier envoi et du prochain. L'envoi attend 30 s sans appui sur
+        l'écran, rend ensuite la vue et la page affichées. Nouvelle page web /drive. Script à
+        compléter : DRIVE_APRS_Google.txt (nouveau fichier).
+v9.24 : page pour téléphone Android http://<adresse>/mobile (lien « APRS sur téléphone » de la page
+        d'accueil, rappel sur la page Outils de l'écran) : trois onglets Départements (carte + liste),
+        Indicatifs (page par page, flèches ou glisser le doigt) et Stations (vue choisie), bouton
+        Actualiser, Enregistrer dans le téléphone, actualisation automatique toutes les 5 min au choix,
+        toucher l'image pour l'agrandir. Icône pour l'écran d'accueil (menu ⋮ de Chrome › Ajouter à
+        l'écran d'accueil) : nouveau fichier icone192.h. Le téléphone doit être sur le Wi-Fi de la
+        maison ; utiliser l'adresse IP (Android ne trouve pas toujours quansheng-esp32.local).
+v9.23 : page web /notif : le message est effacé avant chaque envoi, puis la réponse réelle de la
+        carte s'affiche avec l'heure (« Réglages enregistrés (09:32:10) » ou « Pas de réponse de la
+        carte : réglages NON enregistrés »). Le courriel d'essai attend le résultat de l'envoi
+        (« envoyé » ou « NON envoyé » avec la cause) ; nouvelle page /notif/essai pour ce résultat.
+v9.22 : page web /notif/etat (texte : nombre de courriels envoyés depuis le démarrage, tabulation,
+        sujet du dernier) : lue par le programme PC « Quansheng_ESP32 – Outils » 1.2, qui fait un bip
+        à chaque notification envoyée.
+v9.21 : notifications : quand le script Google répond par une page web au lieu de « OK », le journal
+        donne le titre de cette page et le site qui l'a envoyée (par exemple « Connexion – Comptes
+        Google » de accounts.google.com : déploiement non accessible à « Tout le monde » ; « Autorisation
+        requise » : exécuter autoriserCourriel puis redéployer ; « Erreur » de script.google.com :
+        lignes mal placées dans doGet).
+v9.20 : connexions https vers script.google.com (courriels de notification, agenda, Google Drive) :
+        erreur -1 (« COURRIEL NON ENVOYÉ (-1) », « Agenda non lu (-1 script.google.com) ») : la RAM
+        interne n'avait plus de bloc assez grand pour la poignée de main TLS avec Google. La mémoire de
+        mbedTLS est maintenant prise en PSRAM (repli en RAM interne si la PSRAM manque). En cas
+        d'échec, le journal donne la RAM interne libre et son plus grand bloc.
+v9.19 : APRS : notifications par courriel. Page web /notif (lien « Notifications APRS » de la page
+        d'accueil) : activer, départements surveillés (64, 40, 2A, E20…), indicatifs surveillés
+        (F1FNY = tous ses SSID, F1FNY-9, F5* = préfixe), et au choix à chaque nouveau département ou
+        nouvel indicatif jamais reçu ; un seul courriel par station et par raison sur une période
+        réglable (6 h par défaut) ; « Envoyer un courriel d'essai ». Le courriel (indicatif,
+        département, position, distance et direction, commentaire, chemin, heure, lien aprs.fi) part
+        de votre compte Google par le script de l'agenda, vers votre adresse Gmail : lignes à
+        ajouter au script dans NOTIF_Google.txt. Barre d'état et journal indiquent chaque envoi.
+v9.18 : APRS › Départements › Courbe : périodes 10 min, 20 min et 40 min en plus de 24 h et 7 jours
+        (la touche de durée passe de l'une à l'autre : 10 min › 20 min › 40 min › 24 h › 7 jours).
+        Sur 10 à 40 min, une barre par minute (indicatifs différents entendus chaque minute), repères
+        toutes les 2, 5 ou 10 min (HH:MM) ; le cumul suit à la minute près. La dernière heure minute
+        par minute n'est pas gardée au redémarrage. La page se redessine toutes les 20 s.
+v9.17 : APRS › Départements : nouvelle touche « Courbe » (dans le cadre, à côté de « Fond ») : page
+        « APRS · Indicatifs dans le temps ». Barres vertes : nombre d'indicatifs différents entendus
+        chaque heure (échelle à gauche) ; trait ambre en escalier : cumul des indicatifs différents
+        entendus depuis le début (échelle à droite), avec le total et les nouveaux de la période.
+        Touches : 24 h / 7 jours, France, Départements, Retour. Les heures (7 jours) sont gardées en
+        préférences, la date de 1re réception de chaque indicatif dans /indtemps.bin (LittleFS) ; au
+        premier démarrage, les indicatifs déjà comptés servent de point de départ. « Effacer » de la
+        page Départements remet aussi la courbe à zéro. Il faut l'heure (Wi-Fi ou DS3231).
+v9.16 : images des pages par le web (/carte, /deps) : une copie pouvait rester bloquée pour toujours,
+        et toutes les suivantes étaient alors refusées sans message (« départements et liste » ne
+        répondait plus) : quand l'horloge à aiguilles plein écran était affichée (la page à copier
+        n'était jamais dessinée), ou quand un clavier, le pavé ou une fenêtre était ouvert sur la carte.
+        Désormais l'horloge est fermée le temps de la copie puis rouverte ; une copie qui n'a pas pu
+        se faire est abandonnée après 10 s (90 s pour la compression) et la page web en donne la
+        raison (« Image impossible : … ») ; le journal la note aussi.
+v9.15 : page web /carte : troisième choix « indicatifs par département » : image d'une page « APRS ·
+        Indicatifs », comme à l'écran, avec le choix de la page (1 / n, 2 / n…) ; l'indicatif, le
+        QRA locator, la date et l'heure sont incrustés en bas à droite ; fichier
+        Indicatifs_p<n>_<indicatif>_<date>_<heure>.png. À l'écran, les deux dernières places de la
+        3e colonne sont maintenant gardées (numéro de page, incrustation des copies).
+        Page /deps : n'affiche plus que les copies de la page Départements.
+v9.14 : page web /carte (« Images des cartes APRS ») : choix de la carte : « stations » (avec la vue :
+        France, écran, 200 à 4 km) ou « départements et liste (comme à l'écran) » : copie de la page
+        Départements, carte et liste de droite, avec l'indicatif, le QRA locator, la date et l'heure ;
+        « Enregistrer sur le PC » (Departements_<indicatif>_<date>_<heure>.png). La page /deps (avec
+        le choix du fond) reste disponible.
+v9.13 : page web http://quansheng-esp32.local/carte (lien « Image de la carte APRS » sur la page
+        d'accueil) : image de la carte des stations APRS de l'écran, avec l'indicatif, le QRA locator,
+        la date et l'heure incrustés en haut à gauche ; choix de la vue (France entière, celle de
+        l'écran, ou 200 / 75 / 25 / 10 / 4 km), « Nouvelle image » et « Enregistrer sur le PC » (PNG
+        788 × 354, Carte_APRS_<indicatif>_<date>_<heure>.png). Si l'écran montre une autre page, il
+        passe un instant sur la carte. Même mécanisme que la copie de la page Départements (/deps) ;
+        /deps.png donne toujours la dernière image faite (carte ou départements).
+        (Repris de BaofengRig v9.08, développé en parallèle.)
+v9.12 : SAT, orbite (TLE) : « Celestrak : erreur -1 » (connexion ou poignée de main TLS ratée). Celestrak
+        est maintenant essayé deux fois, puis une source de secours (tle.ivanstanojevic.me, mêmes
+        éléments) ; le message donne le détail de l'erreur TLS et le résultat du secours, le journal
+        dit d'où vient l'orbite lue.
+v9.11 : APRS, cartes Départements et France : les provinces d'Espagne sont de retour dans deps.h (elles
+        manquaient : le fichier de la v8.92, France seule, avait été repris). 48 provinces (péninsule et
+        Baléares ; ni Canaries, ni Ceuta, ni Melilla), code « E » + numéro INE (E20 Gipuzkoa, E31
+        Navarra, E39 Cantabria, E48 Bizkaia…), chacune avec sa propre couleur, choisie pour trancher sur
+        ses voisines, françaises comprises. Comme les départements : limites toujours tracées, province
+        teintée de sa couleur dès qu'une station y est reçue. La vue d'ensemble montre la France et le
+        nord de l'Espagne ; le zoom et le déplacement vont jusqu'à l'Andalousie.
+        Les numéros des départements ne changent pas : le cumul déjà enregistré est gardé.
+        Noms sans les lettres absentes des polices de l'écran (Avila, Leon, A Coruna…).
+        Contours : spain-provinces (click_that_hood, d'après IGN España) ; outils/depgen.py prend
+        maintenant les deux fichiers (départements, provinces).
+v9.10 : - APRS : touche « Effacer » sur la page APRS (deux appuis en 3 s) : la liste des stations est
+          vidée et les stations disparaissent des deux cartes (France et Départements). Le cumul par
+          département et les indicatifs de la page Indicatifs restent (la touche Effacer de la page
+          Départements remet tout à zéro). Une station effacée réapparaît dès qu'elle est réentendue.
+          Rangée du bas de la page APRS un peu resserrée pour lui faire place ;
+        - SAT : « firmware modifié nécessaire » affiché à tort quand le poste n'avait pas encore été
+          interrogé depuis le démarrage de l'ESP32 (réglage repris des préférences, sans lecture du
+          poste) : la version du firmware n'était connue qu'après un échange. La touche SAT (ou
+          Démarrer) ouvre maintenant une session : version du firmware et commandes étendues
+          vérifiées, puis le suivi démarre s'il les trouve ; sinon la barre d'état et la page SAT
+          donnent le nom du firmware trouvé. Firmware Open Edition (OEFW-…) : 3 essais de 0x0601 au
+          lieu d'un ; le journal dit pourquoi les commandes étendues manquent.
+v9.09 : mode SAT (touche SAT de la page principale, après RTTY) : réception des satellites avec
+        correction de l'effet Doppler, Quansheng UV-K5 avec le firmware modifié OEFW-K5EXT1.
+        - la touche ouvre la page SAT et démarre le suivi : orbite lue sur Celestrak (Wi-Fi), puis
+          fréquences corrigées envoyées au poste en mémoire vive (0x0603, ~20 ms, ni EEPROM ni
+          redémarrage) dès que l'écart atteint 250 Hz, et au moins toutes les 10 s ; ton de montée
+          réglé (0x0609) ;
+        - page SAT : vue du ciel (nord en haut, cercles 0°/30°/60°, trajectoire du passage, lever en
+          vert, coucher en rouge, satellite en vert quand il est levé), fréquences nominales et
+          corrigées (décalage en kHz), azimut, élévation, distance, vitesse radiale, passage en cours
+          ou prochain avec compte à rebours, signal reçu, état de l'orbite, niveau du haut-parleur ;
+        - touches : Démarrer / Arrêter, ◀ ▶ (SO-50, ISS FM, ISS APRS, ISS SSTV ; le choix est gardé
+          et suivi aussitôt), Armer SO-50 (2,5 s de porteuse avec 74,4 Hz), Orbite (relecture), Retour ;
+        - comme APRS, SSTV et RTTY : un mode à la fois ; RX/TX (orange) ou Arrêter en sort, le poste
+          redémarre et reprend ses réglages, puis il est relu. Entrer en APRS, SSTV ou RTTY arrête
+          d'abord le suivi (touche à refaire après la relecture) ;
+        - sans firmware modifié, sans poste Quansheng ou sans Wi-Fi, la page dit ce qui manque.
+        Rangée du bas de la page principale : 9 touches (APRS, SSTV, RTTY, SAT, Mémoires, Météo,
+        Infos, Outils, Réglage), un peu plus étroites.
+v9.08 : nouveau nom : Quansheng_ESP32 (dossier et croquis Quansheng_ESP32/Quansheng_ESP32.ino ; nom
+        réseau quansheng-esp32 : page web http://quansheng-esp32.local, port de mise à jour Wi-Fi
+        « quansheng-esp32 »). En-tête et cadran : « Quansheng » (le nom complet n'y tient pas).
+        Commentaire APRS par défaut : « Quansheng_ESP32 locator ». Réglages, mémoires, sauvegardes et
+        dossier Google Drive « BaofengRig » inchangés.
+        Quansheng UV-K5 : atelier et satellites (page web http://quansheng-esp32.local/k5) :
+        - firmware modifié OEFW-K5EXT1 (dossier atelier_quansheng) : commandes étendues 0x06xx
+          détectées à chaque session (journal « commandes étendues v1 ») ; le firmware d'origine
+          fonctionne comme avant ;
+        - changement de fréquence sans redémarrage : quand seule la fréquence (ou l'écart du SPLIT)
+          change, le poste la prend en ~20 ms (0x0603) et l'EEPROM est mise à jour sans les 2,5 s de
+          redémarrage ; tout autre changement (tons, puissance, largeur, ligne, squelch, double
+          veille) passe par l'écriture habituelle ;
+        - sauvegarde de l'EEPROM (8 Ko lus deux fois) dans /k5, première sauvegarde gardée à part ;
+          restauration complète, sans l'étalonnage ou de l'étalonnage seul (état d'avant sauvegardé) ;
+        - firmwares déposés par la page (officiel ou compilé, contrôlés) et programmation par le
+          bootloader (PTT tenu à l'allumage, ~25 s) ; toute confirmation 0x051A acceptée ; poste
+          resté en mode programmation reconnu (« l'éteindre puis le rallumer sans PTT ») ;
+        - suivi Doppler des satellites FM (SO-50, ISS…) : orbite Celestrak, calcul SGP4 (bibliothèque
+          Sgp4 de Hopperpop intégrée dans src/sgp4, rien à installer), corrections RX et TX dès
+          250 Hz, ton de montée, « Armer SO-50 » ; à l'arrêt le poste redémarre ;
+        - commandes directes pour les essais : fréquence, état, temps de réponse, clavier du poste.
+        Nouveaux fichiers : k5outils.h, k5page.h, k5orbite.h, k5orbite.cpp, src/sgp4, atelier_quansheng.
+        Corrigé au passage : textes dont un « é » était mal codé (« \xA9e » lu comme un seul caractère).
+v9.07 : APRS :
+        - puissance d'émission en mode APRS : touche « P : haute / P : basse » dans le cadre du message ;
+          gardée, appliquée à l'entrée du mode APRS et envoyée tout de suite au poste en mode APRS ; la
+          sortie du mode rend la puissance d'avant ;
+        - la dernière station reçue est surlignée en vert : dans la liste APRS (liseré vert à gauche),
+          dans la liste des départements reçus (ligne de son département), sur la carte des
+          départements (anneau vert) et dans la page Indicatifs (son indicatif).
+v9.06 : Quansheng UV-K5 : réception impossible sur la ligne B (UHF, par exemple APRS 432,500 MHz)
+        quand la double veille du poste était réglée sur « A » : le micrologiciel fait de cette ligne
+        la ligne principale quelle que soit la ligne active, et avec le squelch à 0 il reste bloqué
+        sur A sans jamais écouter B. À chaque écriture, la double veille (si elle est en service) est
+        maintenant mise sur la ligne écrite ; le journal l'indique (« Double veille du Quansheng :
+        ligne principale B »).
+v9.05 : APRS, touche VHF 144,800 / UHF 432,500 : le poste bascule vraiment sur la fréquence choisie.
+        Avant, l'appui était ignoré sans message si un échange avec le poste était en cours, et hors
+        du mode APRS il ne changeait que l'étiquette. Désormais le choix est retenu et appliqué dès que
+        le poste est libre ; hors du mode APRS, celui-ci est activé sur la fréquence choisie (comme
+        la touche Mode APRS). La ligne de la bande quittée garde son réglage.
+v9.04 : barre de volume (pages APRS, SSTV, RTTY et principale) : la petite barre verte fixe dessous
+        (zone conseillée 20 à 70 %) est supprimée ; le mot « bon / fort / faible… » et la couleur de la
+        barre suffisent. La barre occupe toute sa hauteur.
+v9.03 : APRS : nouvel affichage « APRS · Indicatifs » : pour chaque département ou province reçu (même
+        ordre que la liste de la page Départements : par nombre de stations ou par numéro), son numéro,
+        son nom et le nombre de stations, puis les indicatifs entendus, sur 3 colonnes ; ▲ et ▼ changent
+        de page. On l'ouvre en touchant une ligne de la liste de droite de la page Départements : il
+        s'ouvre sur la page de ce département. Touches : ▲, ▼, Départements, Retour. Les stations
+        comptées avant la v8.95 (indicatif non gardé) apparaissent en « + n sans indicatif ».
+v9.02 : APRS : à l'ouverture de la page Départements (touche Dép.), les stations de la liste encore
+        sans département (échecs du service en ligne, « — ») sont recherchées de nouveau (en ligne,
+        puis dans les contours de deps.h si besoin).
+v9.01 : APRS, départements : une station pouvait rester sans département (« — », pas de couleur), par
+        exemple F1FNY : position en bord de mer ou sur l'eau (geo.api.gouv.fr ne trouve pas de commune),
+        ou service en ligne sans réponse 3 fois de suite. Dans ces cas, la carte cherche maintenant
+        dans les contours de deps.h : le département qui contient le point, sinon le plus proche à
+        moins de 15 km. Le journal dit d'où vient le résultat (« d'après les contours… ») ou donne la
+        position quand aucun département n'est trouvé.
+v9.00 : - APRS, cadre du message : les légendes « Commentaire de la balise / Message adressé (toucher
+          pour modifier) » sont supprimées ; « À : », le destinataire et le texte sont centrés ;
+        - barre de volume : sur la page APRS, elle est rafraîchie dès que la réception APRS tourne
+          (avant : seulement en mode APRS) ; partout, la crête de la modulation n'est plus tenue
+          indéfiniment sous un signal continu : tenue 1 s, puis elle suit le niveau (baisser ou monter
+          le volume du poste se voit en 1 à 2 s).
+v8.99 : APRS, page principale APRS : la zone de message (destinataire, texte, Envoyer) est délimitée
+        par un cadre ; pendant une émission, « Balise … : émission… » s'affiche dans ce cadre.
+v8.98 : APRS, page principale APRS : fenêtre d'édition d'un message, sous le volume :
+        - case « À : » (destinataire) et case du texte (67 caractères, minuscules et symboles), à
+          modifier en les touchant ; touche « Envoyer » ; gardés en mémoire ;
+        - destinataire vide : le texte devient le commentaire de la balise (à chaque balise, et tout
+          de suite avec Envoyer) ; texte vide : commentaire par défaut « BaofengRig ESP32 locator » ;
+        - destinataire donné (ex. F1ABC-9) : Envoyer émet un message APRS adressé
+          « :F1ABC-9  :texte{n} » ; les balises gardent leur commentaire ;
+        - message reçu pour votre indicatif : affiché dans la barre d'état et noté au journal ;
+          l'expéditeur est proposé comme destinataire pour répondre ; les accusés (ack) sont notés au
+          journal. La carte n'envoie pas elle-même d'accusé de réception.
+v8.97 : APRS, page Départements :
+        - tri de la liste de droite au choix : toucher l'en-tête de la liste passe de « tri : stations »
+          (les plus fournis d'abord) à « tri : numéro » (01, 02… 95, puis les provinces E01…) ; gardé ;
+        - correction : près de la frontière (Hendaye, Pays basque…), une station française pouvait être
+          comptée dans la province espagnole voisine (E20…), les contours simplifiés se chevauchant.
+          Désormais la commune française (geo.api.gouv.fr) prime ; la province espagnole n'est cherchée
+          que hors de France. Au démarrage, les stations déjà comptées à tort dans la zone de
+          chevauchement sont retirées de la province ; elles seront recomptées dans leur département
+          (64…) dès qu'elles seront entendues.
+v8.96 : APRS :
+        - page APRS : la touche « Carte » devient « France » et ouvre la carte des stations vue de la
+          France entière ; cette page s'intitule « APRS · France » (aussi le lien de la page web) ;
+        - page Départements : zoom à deux doigts et glissé beaucoup plus fluides : pendant le geste,
+          la dernière image de la carte est agrandie et déplacée ; la carte est
+          redessinée en entier, nette, au lâcher des doigts.
+v8.95 : APRS, cartes France et Départements mises en cohérence :
+        - titre de la page raccourci (« APRS · Départements ») : il ne passe plus sous « BaofengRig » ;
+        - la position (et l'indicatif) de chaque station comptée est gardée (fichier /depvus.bin en
+          LittleFS, mis à jour quand un mobile se déplace) ; les deux cartes montrent les mêmes stations :
+          celles de la liste en couleur (vert < 30 min, ambre < 2 h, gris au-delà), celles comptées
+          plus tôt en petits points gris cerclés ;
+        - page Départements : indicatifs écrits à côté des points à partir du zoom x2,9 ;
+        - carte des stations, vue France : les départements et provinces reçus sont teintés de la même
+          couleur que sur la page Départements, avec les mêmes limites ;
+        - Effacer remet aussi à zéro les positions gardées.
+        Les stations comptées avant cette version n'ont pas de position : elles réapparaissent dès
+        qu'elles sont entendues de nouveau.
+v8.94 : APRS, page Départements : zoom à deux doigts (pincement), continu de x1 à x8,3 ; le point de
+        la carte sous les doigts reste sous leur milieu. Zoom − et Zoom + passent au palier précédent
+        ou suivant (x1 ; 1,7 ; 2,9 ; 4,9 ; 8,3) ; un doigt glisse la carte, un toucher bref la centre.
+v8.93 : APRS, départements : ajout des 48 provinces d'Espagne (péninsule et Baléares), code « E »
+        suivi du numéro INE (E20 Gipuzkoa, E48 Bizkaia, E39 Cantabria, E31 Navarra…). La province
+        d'une station espagnole est trouvée sur place, sans réseau, dans les contours de deps.h ;
+        elle apparaît dans la colonne Dép. de la liste, sur la carte et dans la liste de droite de la
+        page Départements (titre « départements et provinces »). La vue d'ensemble montre la France et
+        le nord de l'Espagne (jusqu'à Madrid) ; le zoom et le déplacement vont jusqu'à l'Andalousie.
+        Contours : spain-provinces (click_that_hood, d'après IGN España), simplifiés par
+        outils/depgen.py ; les couleurs ont été recalculées avec les nouveaux voisins. Le cumul déjà
+        enregistré est gardé.
+v8.92 : APRS :
+        - page Départements : la touche « Carte » devient « France » et ouvre la carte des stations
+          vue de la France entière ;
+        - carte des stations, vue France : les limites des départements sont redessinées par-dessus
+          l'image avec les mêmes contours que la page Départements (les deux cartes concordent, plus de
+          départements manquants ou peu visibles) ;
+        - Envoyer : l'envoi vers Google se fait en HTTP/1.1 ; une redirection du script vaut réussite ;
+          sur une réponse inattendue (401…), la carte demande au script si le fichier est bien dans
+          Drive (lignes « verif » à ajouter au début de doGet : voir AGENDA_Google.txt) ; sinon elle
+          affiche « COPIE ENVOYÉE (réponse nnn) : vérifier dans Google Drive » au lieu d'un échec ;
+          le journal note la réponse du script.
+v8.91 : APRS, page Départements :
+        - touche « Fond » (dans le cadre, en bas à droite) : Nuit, Mer (mer bleue, terres beiges),
+          Blanc ou Gris ; le choix est gardé et vaut aussi pour les copies d'écran ;
+        - sauvegarde sur le PC : page web http://baofengrig.local/deps (lien « Départements reçus » sur
+          la page d'accueil) : choix du fond, « Nouvelle copie » (prise à l'écran, sans envoi vers
+          Google Drive ; si l'écran montre une autre page, il passe un instant sur Départements) et
+          « Enregistrer sur le PC » (fichier Departements_<indicatif>_<date>_<heure>.png) ;
+        - la liste de droite montre 30 départements (place gardée pour la touche Fond).
+v8.90 : APRS, page Départements :
+        - Zoom − et Zoom + (x1 à x8,3) ; le premier zoom se centre sur votre QRA locator ; en zoom,
+          glisser le doigt déplace la carte et un toucher bref la centre sur ce point ; les numéros
+          des départements non reçus s'affichent en gris à partir du deuxième zoom ;
+        - plus de message permanent dans la barre du bas sur cette page (seuls les messages récents,
+          moins de 6 s, s'affichent : confirmation d'effacement, envoi) ;
+        - Envoyer : copie de la carte et de la liste (indicatif, QRA locator, date et heure incrustés),
+          compressée en PNG (788 × 354) et envoyée par Wi-Fi au script Google de l'agenda, qui
+          l'enregistre dans le dossier « BaofengRig » de Google Drive (fonction doPost à ajouter au
+          script : voir AGENDA_Google.txt). La dernière copie est aussi sur http://baofengrig.local/deps.png.
+          Touches : Effacer, Zoom −, Zoom +, Envoyer, Carte, Retour.
+v8.89 : APRS :
+        - page Départements : correction, les départements n'étaient jamais comptés (aucune couleur).
+          Chaque département reçu est maintenant compté et coloré, y compris ceux des stations déjà
+          présentes dans la liste ; le journal note « APRS : <indicatif>, département nn » ;
+        - page APRS : la ligne « Balise F4GSC-10 toutes les… / arrêtée… » est supprimée (l'intervalle et
+          le décompte restent sur le bouton Balise) ; seule « Balise … : émission… » s'affiche pendant
+          l'envoi ;
+        - carte : la légende du bas (« 144,800 MHz · France · n station(s) placée(s) ») passe en petite
+          police.
+v8.88 : APRS :
+        - nouvelle touche « Dép. » (page APRS, en bas) : carte de France des 96 départements ; chaque
+          département où au moins une station a été entendue est rempli d'une couleur à lui (couleurs
+          choisies pour trancher sur les départements voisins), avec son numéro (sauf Paris et petite
+          couronne, trop petits) ; points blancs : stations de la liste ; losange ambre : ma station.
+          À droite, la liste des départements reçus, les plus fournis d'abord : couleur, numéro, nom
+          et nombre d'indicatifs différents entendus. Le cumul est gardé en mémoire (redémarrages
+          compris) ; « Effacer » (deux appuis en 3 s) remet tout à zéro. Touches : Effacer, Carte,
+          Liste, Retour. Contours : france-geojson (G. David, d'après IGN / Etalab, Licence Ouverte),
+          simplifiés par outils/depgen.py dans deps.h ;
+        - liste : le champ Infos passe en très petite police (plus de texte visible) ;
+        - boutons du bas de la page APRS resserrés pour faire place à « Dép. ».
+v8.87 : APRS, liste des stations : la colonne Direction est supprimée ; le département (Dép.) vient
+        juste après l'indicatif : Station, Dép., Heure, Distance, Infos (la colonne Infos gagne de la
+        place). Dans l'encadré de la carte, le département suit aussi l'indicatif (la direction y reste,
+        utile pour orienter l'antenne).
+v8.86 : APRS :
+        - carte : indicatifs (et altitude) en très petite police (Inter 11 px, police_mini.h), y compris
+          ma station ; étiquettes plus petites aussi sur la carte de la page web ;
+        - altitude : la mention « sol » est supprimée, seule la valeur est affichée (« 12 m »), qu'elle
+          soit transmise par la station ou tirée du relief (Open-Meteo) ;
+        - nouvelle colonne « Dép. » après Direction dans la liste : numéro du département de la station
+          (geo.api.gouv.fr, commune où se trouve la position ; « — » en mer ou hors de France ; Wi-Fi
+          nécessaire). Aussi dans l'encadré de la carte (« dép. 17 ») et la fenêtre de la page web.
+          Pour une station mobile, le département est redemandé dès qu'elle a bougé de 2 km.
+v8.85 : RTTY : l'appui sur une des quatre touches de message (CQ, REP, Fin, Divers) choisit le
+        message ET lance l'émission tout de suite (plus besoin de RX/TX). Pendant une émission, les
+        touches sont ignorées ; RX/TX arrête l'émission. La touche « Échange » s'appelle désormais « REP ».
+v8.84 : UV-5R : à chaque écriture des réglages (changement de mode, de fréquence…), l'annonce vocale
+        du poste (« Welcome… frequency mode ») est supprimée : le menu VOICE (14) est forcé sur OFF
+        dans la zone des réglages. Le journal l'indique une fois (« Annonces vocales… coupées »).
+        Effet de bord : la voix est aussi coupée pendant la navigation dans les menus du poste
+        (remettre VOICE sur ENG au clavier si besoin ; elle sera recoupée à la prochaine écriture).
+v8.83 : RTTY, messages de QSO : quatre touches au-dessus de la configuration choisissent le message
+        émis par RX/TX (bleu : choisi) :
+        - CQ : appel automatique « CQ CQ CQ DE <indicatif> … PSE K » ;
+        - Échange : « #C DE #M TNX FER CALL UR RST 599 599 NAME JEAN-LUC JEAN-LUC QTH ARS-EN-RE
+          ARS-EN-RE LOC #L HW CPY? #C DE #M K » ;
+        - Fin : « #C DE #M TNX FER QSO 73 ES GL SK » ;
+        - Divers : libre (par défaut « RYRYRYRY TEST DE #M #M K » ; reprend l'ancien message).
+        Échange, Fin et Divers se modifient (toucher le texte ou « Message… ») et sont gardés.
+        Repères remplacés à l'émission : #C indicatif du correspondant, #M mon indicatif, #L mon
+        locator (rappelés au-dessus du clavier). Case « Corresp. » : indicatif du correspondant,
+        lu automatiquement dans le texte reçu (« DE <indicatif> ») ou saisi en la touchant.
+v8.82 : batterie Quansheng, diagnostic : les 6 premières réponses à 0x0529 sont écrites au journal
+        (« Batterie n/6 : … ») ; la page Infos affiche « batterie : ? » tant qu'aucune tension
+        valable n'est lue.
+v8.81 : Quansheng :
+        - ouverture de session (0x0514) faite une seule fois au lieu d'avant chaque lecture ou
+          écriture (jusqu'à 0,8 s gagnées par échange) ; refaite après le redémarrage du poste
+          (0x05DD) ou si une commande reste sans réponse (poste éteint et rallumé : « session
+          rouverte » au journal) ;
+        - état de la batterie (commande 0x0529, réponse 0x052A, tension en 10 mV) : page Infos,
+          après la version du micrologiciel, « batterie : 7,62 V (≈ 50 %) » ; lu à chaque lecture
+          du poste et chaque minute sur la page principale. Pourcentage approché d'une batterie
+          Li-ion 2 éléments (8,4 V pleine, 6,6 V vide).
+v8.80 : indicateurs Volume (page principale, APRS, SSTV, RTTY) : le souffle FM (squelch ouvert sans
+        porteuse), plus fort que la parole, ne compte plus. Un bloc de 0,25 s dont le rapport
+        signal / bruit estimé est sous 6 dB est du souffle : barre gris bleuté, « souffle ».
+        Le niveau à régler est la crête de la modulation, tenue 2 s (la parole est hachée).
+        Vérifié sur PC : souffle simulé S/B 0 dB (écarté), voix synthétique S/B 19 dB (comptée).
+v8.79 : son reçu (indicateurs Volume, APRS, SSTV, RTTY) qui ne marchait parfois qu'après un Reset :
+        - la tâche audio a sa pile en PSRAM (au démarrage, la RAM interne est prise par le
+          chiffrement des connexions internet) ; elle est créée une fois et ne se supprime plus
+          (sans travail, elle libère l'ADC et attend) ; recréée si besoin, avec trace au journal ;
+        - l'ADC qui ne donne plus de données (5 lectures vides, 1 s) est arrêté puis relancé
+          (« Audio : l'ADC ne donnait plus de données, relancé. » au journal), par exemple après
+          un redémarrage logiciel comme une mise à jour par Wi-Fi.
+v8.78 : page principale (RX/TX) : indicateur « Volume » à droite de la ligne CTCSS, comme dans les
+        pages APRS, SSTV et RTTY : crête du son du haut-parleur en % (zone conseillée 20 à 70 %,
+        repère vert ; « saturé » en rouge au-delà de 92 % ou si l'entrée écrête), pour régler le
+        volume du poste sans saturer l'entrée de l'ESP32 ni un amplificateur extérieur branché
+        sur la même sortie. Mesuré seulement sur cette page ; « émission » pendant l'émission.
+v8.77 : SSTV, page web : l'image à émettre peut aussi venir d'un lien internet (adresse d'une image,
+        bouton « Charger ») ; le navigateur la charge et la met à la taille du mode. Certains sites
+        interdisent cette lecture (CORS) : la page le dit, il faut alors enregistrer l'image puis
+        choisir le fichier.
+v8.76 : SSTV, page web : l'image envoyée est mise à la taille du mode d'émission : 320 × 240 en
+        Robot 36 et Robot 72, 320 × 256 en Martin M1/M2, Scottie S1/S2/DX et PD 90. Le mode se choisit
+        dans la page (liste avec taille et durée) et change aussi sur l'écran. L'incrustation (date,
+        heure, fréquence, mode) se place en bas des lignes réellement émises (240 en Robot).
+v8.75 : SSTV par la page web (lien « Images SSTV », adresse /sstv), dans les deux sens :
+        - enregistrer la dernière image reçue (/sstv/recue.bmp) et l'image à émettre avec son
+          incrustation (/sstv/emission.bmp), en BMP 24 bits ;
+        - envoyer une image à émettre : choisie sur le PC ou le téléphone, mise à 320 × 256 par le
+          navigateur (recadrée, ou entière avec bandes noires, aperçu avant envoi), transmise en
+          RGB565 (aucun décodage JPEG/PNG sur l'ESP32). Elle devient la source « Image envoyée par
+          la page web » de la page SSTV, choisie aussitôt, et reste gardée après un redémarrage
+          (fichier /sstv_perso.rgb). Refusée pendant une émission SSTV.
+v8.74 : saisies plus rapides.
+        - CTCSS : la grille des 50 tons est supprimée (lente à afficher). Toucher la case TX ou RX
+          ouvre le pavé numérique : saisir le ton en Hz (67.0 à 254.1, 0 = aucun) ; un ton non
+          normalisé est refusé avec le plus proche proposé. Dans l'éditeur d'un canal, toucher la
+          valeur CTCSS ouvre aussi le pavé (les flèches restent).
+        - Pavé numérique : plus d'agrandissement animé à l'ouverture (les touches appuyées pendant
+          l'animation étaient perdues).
+        - Éditeur d'un canal : le fond (page assombrie, ombre, panneau) est gardé en mémoire ;
+          chaque appui (flèches, boutons) ne redessine que le contenu de l'éditeur.
+        - Envoi au poste 0,7 s après la dernière modification (au lieu de 1,2 s).
+        - Page web, état : temps de la dernière image et maximum, pour mesurer la réactivité.
+v8.73 : « hors bande » plus clair quand seule l'émission sort de la bande à cause du décalage du
+        relais (ex. 145,532 MHz avec +600 kHz : TX 146,132 MHz) : la ligne affiche « TX 146.132.00
+        HORS BANDE » et la saisie au pavé l'explique (« mettre en simplex ou changer le sens »).
+v8.72 : S-mètre Quansheng étalonné en UHF : relevé au générateur RF à 433 MHz (porteuse pure, S1 à
+        S9+50, de -119 à -25 dBm), la lecture était 12 dB trop basse avec la correction VHF :
+        correction UHF de -9 dB (VHF inchangée : -21 dB ; seuil entre les deux : 300 MHz).
+v8.71 : S-mètre Quansheng étalonné : relevés au générateur RF (porteuse pure à 145 MHz, -136 à
+        -84 dBm), le niveau calculé (RSSI / 2 - 160) était 21 dB trop haut avec une pente exacte :
+        correction de -21 dB (VHF ; même valeur en UHF tant qu'elle n'est pas mesurée).
+        Niveau de S9 réglable dans Réglage (ligne « S-mètre (Quansheng) : niveau de S9 », ◀ ▶) :
+        -83 dBm par défaut, -93 dBm (IARU V/UHF) ou -73 dBm (IARU HF) ; 6 dB par point S.
+        Lignes de Réglage un peu moins hautes pour loger cette ligne. Toucher le S-mètre : niveau
+        en dBm et indicateur de bruit dans la barre de messages.
+v8.70 : S-mètre Quansheng : distingue un vrai signal d'un simple niveau de bruit. Le poste donne
+        avec le RSSI un indicateur de bruit (0 à 127), bas en présence d'une porteuse FM. Sous 50 :
+        porteuse, barre verte (rouge au-delà de S9) ; à partir de 50 : énergie sans porteuse
+        (souffle, brouillage de l'écran ou de l'ESP32 proches), barre gris bleuté. Mesuré sans
+        signal : environ -70 dBm, bruit 79 : brouillage local. Le journal l'indique.
+v8.69 : S-mètre Quansheng : le moniteur « Reçu du poste hors échange » lisait lui aussi la ligne
+        TXPoste et prenait une partie des réponses du S-mètre (trames coupées dans le journal,
+        mesures perdues). Il est suspendu tant que le S-mètre interroge le poste (page principale,
+        Quansheng connecté).
+v8.68 : S-mètre Quansheng corrigé : les mesures faites pendant la veille du récepteur (économiseur
+        de batterie : RSSI 0, bruit 127, parasites 255) ou à son réveil (parasites 255) sont
+        ignorées ; elles faisaient sauter la barre de S0 à S9. Le niveau monte aussitôt et
+        redescend de 12 dB par seconde ; sans mesure valable depuis 1,5 s, il retombe vers S0
+        (« S — » seulement si le poste ne répond plus). Le journal marque les mesures ignorées.
+v8.67 : S-mètre Quansheng, version de diagnostic : les 40 premières mesures (une toutes les 2 s) sont
+        écrites dans le journal avec les octets reçus, le RSSI brut, les dBm calculés et les
+        indicateurs de bruit et de parasites ; une réponse inattendue y est aussi montrée (5 fois).
+v8.66 : page principale : S-mètre en bas à droite du cadre des fréquences A et B. Quansheng : niveau
+        reçu demandé au poste entre deux commandes (commande 0x0527, réponse 0x0528 : RSSI du BK4819,
+        dBm = RSSI / 2 - 160), 2,5 fois par seconde, seulement sur cette page et hors émission,
+        passerelle USB et analyseur ; 9 points S (S9 = -93 dBm, 6 dB par point, définition IARU
+        au-dessus de 30 MHz) puis S9+20 et S9+40 en rouge. Sans réponse du poste 3 fois de suite,
+        la demande est espacée à 5 s (journal). Baofeng : S-mètre grisé (le UV-5R ne transmet pas
+        son niveau reçu ; un toucher l'explique). La ligne d'informations de B passe en petit
+        caractère si elle atteindrait le S-mètre.
+v8.65 : RTTY : chaque nouvelle réception commence à la ligne (après plus de 3 s sans caractère, ou
+        après une émission) ; l'émission commence elle aussi à la ligne.
+v8.64 : pages SSTV, RTTY et APRS : ligne « Volume » pour régler le volume du poste : crête du son reçu
+        en % de la pleine échelle de l'ADC (zone conseillée 20 à 70 %, repère vert ; « saturé : baisser »
+        au-delà de 92 % ou si l'ADC écrête ; « faible : monter » sous 20 %) et rapport signal / bruit
+        estimé (bande 1 000-2 400 Hz comparée à la bande 2 750-3 250 Hz, ramenée à la même largeur ;
+        rouge sous 6 dB, orange sous 15 dB, vert au-dessus). Mise à jour 4 fois par seconde.
+v8.63 : SSTV : l'image reçue (même partielle) reste affichée dans le cadre de gauche à la fin de la
+        réception (avant, l'image à émettre la remplaçait aussitôt) ; toucher l'image : reçue <-> à émettre.
+v8.62 : graphiques : curseur vertical guidé par le doigt (posé ou glissé sur les courbes, par pas de
+        5 min) : il donne à gauche les mesures à cet instant (et les rafales pour le vent) et son
+        heure sous les courbes ; un toucher bref sur le curseur l'enlève (retour aux valeurs actuelles).
+v8.61 : page Météo : bouton « Graphiques » : évolution sur les 3, 6, 12 ou 24 dernières heures de
+        la pression, de l'humidité, du vent (et des rafales, en plus pâle) et de la hauteur d'eau
+        avec le coefficient de chaque pleine mer. Valeurs horaires Open-Meteo d'hier 00:00 à
+        maintenant (relues à l'ouverture si elles ont plus de 30 min, ou par « Actualiser ») ;
+        valeur actuelle, mini et maxi de la fenêtre, heures sous les courbes.
+v8.60 : bouton « Météo » sur la page principale (après Mémoires) : page « Date, heure, météo et
+        agenda » en trois colonnes. Date et heure (grande heure, date en toutes lettres, UTC,
+        source NTP / horloge / manuel ; Régler l'heure, Heure par NTP, Horloge à aiguilles).
+        Météo (commune, temps actuel, humidité, pression et tendance, vent et rafales, trois
+        jours, âge de la prévision ; Commune…, Actualiser). Marées (coefficients, 4 prochaines
+        pleines et basses mers) et agenda du jour (heures et titres ; Actualiser l'agenda).
+        Rafraîchie chaque seconde. Page principale : 8 boutons après RX/TX.
+v8.54 : agenda Google : la tâche réseau (pile de 16 Ko) passe en PSRAM pour laisser la RAM interne
+        au TLS (mbedTLS ne prend que la RAM interne, ~40 Ko d'un bloc ; il n'en restait que
+        44 Ko dont 26 d'un bloc : échec « -1 » vers script.google.com). Infos : la RAM libre
+        apparaît en tête de la ligne Agenda en cas d'échec.
+v8.53 : RTTY : bouton « Config » (un appui passe à la suivante, gardée après un redémarrage) :
+        Amateur 45,45 Bd · 170 Hz (2125/2295), Amateur tonalités basses (1275/1445), Amateur inversé,
+        75 Bd · 170 Hz, Météo 50 Bd · 450 Hz (réception seule) ; tonalités rappelées dans la ligne
+        d'état. Vérifié sur PC : décodage exact dans les 5 configurations (avec bruit et dérive 1 %).
+        Infos : ligne « Agenda : … » (état de la lecture de l'agenda Google : nombre d'événements,
+        ou cause de l'échec) à la place de la ligne DHCP quand celle-ci est normale.
+v8.52 : APRS et SSTV : le bouton Balise affiche l'intervalle et le décompte jusqu'à la prochaine
+        émission (« 10 min · 4:32 »), mis à jour chaque seconde.
+v8.51 : SSTV : bouton « Balise » (arrêt, 10, 15, 30, 60 min) : l'image choisie (avec date, heure
+        et 73 incrustés) part toute seule à cet intervalle en mode SSTV, jamais pendant la réception
+        d'une image ni un autre échange ; « balise : prochaine dans m:ss » dans le cadre Émission.
+        Boutons du bas : RX/TX, fréquence, Balise, Effacer, Retour.
+        RTTY : bouton « Message… » pour saisir le message à envoyer (clavier avec les signes du code
+        Baudot : ? ! : ; ' " ( ) & # $ , - / .). Boutons du bas : RX/TX, fréquence, Message…,
+        Effacer, Retour.
+v8.50 : nouveau mode RTTY (bouton RTTY après SSTV sur la page principale), présenté comme APRS
+        et SSTV : le bouton ouvre la page et passe en mode RTTY (un mode à la fois ; RX/TX de la
+        page principale en sort). AFSK 45,45 bauds, Baudot ITA2, shift 170 Hz (mark 2125, space
+        2295 Hz), 144,600 MHz (VHF) ou 433,600 MHz (UHF), fréquences RTTY du plan IARU R1.
+        Réception : deux filtres I/Q, porte de bruit (signal concentré sur les deux tonalités),
+        retour en lettres après une espace ; texte dans un terminal de 11 lignes.
+        Émission : RX/TX (vert / rouge) envoie le message (toucher la ligne « Message » pour le
+        saisir ; vide : « CQ CQ CQ DE <indicatif> … PSE K ») par l'I2S PDM ; écho dans le terminal.
+        Boutons : RX/TX, fréquence, Effacer, Retour. Vérifié sur PC : décodage exact avec bruit et
+        dérive d'horloge de 1 %.
+        Réglage : ligne « Wi-Fi (connexion) » : « Réseau… » et « Mot de passe… » (clavier avec
+        minuscules et symboles, mot de passe masqué). Enregistrés dans la carte et utilisés à la
+        place de secrets.h ; reconnexion immédiate. Jamais écrits dans le journal.
+v8.41 : capture de l'écran par le Wi-Fi : http://baofengrig.local/ecran (ou http://<adresse>/ecran)
+        affiche l'écran de la carte, avec « Nouvelle capture » et « Enregistrer » ; l'image seule
+        est sur /ecran.bmp (800 × 480, 24 bits).
+v8.40 : SSTV : incrustation en bas de l'image émise, sur un bandeau sombre : date et heure de
+        l'émission, fréquence et mode (« 27/11/2026  14:05 · 144,500 MHz · Robot 36 »), puis
+        « 73 QRO de Jean-Luc » en jaune-orangé. Aussi dans l'aperçu (refait chaque minute) ;
+        sans heure connue, seulement la fréquence et le mode.
+v8.36 : SSTV : la 4e image à émettre devient « QSL fun : le clocher-antenne » (clocher
+        Saint-Étienne coiffé d'une antenne, « Le plus beau mât d'antenne de l'île ! ») à la place
+        de l'âne opérateur.
+v8.35 : SSTV : 4e image à émettre « QSL fun : l'âne opérateur » (âne en culotte, casque-micro,
+        devant son poste sur 144,500, sur le port d'Ars-en-Ré ; sstv_fun.h, outils/qsl_fun.py qui
+        fait aussi les 5 QSL fun à imprimer).
+v8.34 : page SSTV : le cadre de gauche montre l'image à émettre (choisie avec ◀ ▶, mise à jour
+        à chaque changement), sauf pendant la réception d'une image, qui s'y affiche en direct ;
+        légende en bas à gauche (« À émettre : … », « Émission : … », « Réception en cours »).
+        Une image reçue se revoit en choisissant « Dernière image reçue ».
+v8.33 : SSTV : la carte QSL F4GSC (même composition que la carte à imprimer, avec « QSL » dans
+        le coin) est l'image émise par défaut ; ◀ ▶ donnent toujours la mire et la dernière
+        image reçue.
+v8.32 : SSTV : la 3e image à émettre devient « Carte QSL F4GSC », montée à partir des photos
+        de F4GSC (port d'Ars-en-Ré, marais salants, clocher Saint-Étienne) avec F4GSC et IN96MF
+        en incrustation (outils/sstv_qsl.py, qui fait aussi la carte à imprimer 140 x 90 mm).
+v8.31 : boutons du bas. SSTV : RX/TX, fréquence (VHF 144,500 / UHF 433,400), Effacer, Retour.
+        APRS : RX/TX (vert en réception, rouge pendant la balise ; un appui émet la balise, à la
+        place de « Émettre »), fréquence (VHF 144,800 / UHF 432,500), Carte, Balise, Retour.
+        Les boutons de fréquence ne sont plus en haut des pages.
+v8.30 : APRS : plus de message « Balise APRS émise » après la balise.
+        SSTV en VHF ou UHF : bouton en haut du cadre de droite de la page SSTV,
+        « VHF 144,500 MHz » / « UHF 433,400 MHz » (fréquence SSTV FM du plan de bande IARU
+        Région 1). Un appui bascule ; en mode SSTV la nouvelle fréquence est envoyée tout de suite
+        au poste. Choix gardé après un redémarrage ; l'émission n'est permise que sur la
+        fréquence choisie.
+        Choix du mode d'émission : taille de l'image émise affichée (« Martin M1 · 320 x 256 ·
+        114 s », « Robot 36 · 320 x 240 · 36 s »).
+v8.29 : barre de messages : le pouce (levé vert ou baissé rouge) est placé à la fin du message.
+v8.28 : carte APRS : la fréquence APRS en tête de la légende (« 144,800 MHz · Rayon 25 km
+        autour de IN96fe · 12 station(s) ») ; page APRS : bouton de fréquence en haut à droite
+        sur fond jaune-orangé, comme les autres boutons.
+v8.27 : APRS en VHF ou UHF : bouton en haut à droite de la page APRS, « VHF 144,800 MHz » /
+        « UHF 432,500 MHz » (même AFSK 1200 bauds). Un appui bascule ; en mode APRS la nouvelle
+        fréquence est envoyée tout de suite au poste. Choix gardé après un redémarrage ; la balise
+        ne part que si le poste est sur la fréquence choisie.
+v8.26 : fin de la salve 1750 Hz : plus de message « Réception ». Démarrage : « Connexion au
+        poste… » remplacé par triangle clignotant + pourcentage + « Connexion au poste », puis
+        pouce levé vert + « Connexion au poste » (ou pouce baissé rouge et la raison).
+v8.25 : barre de messages d'un envoi au poste : triangle clignotant + pourcentage + mode de
+        transmission choisi (« Mode APRS · 144,800 MHz », « Mode SSTV · 144,500 MHz »,
+        « Phonie · 145,775 MHz », fréquence et réglages, TOT…), sans les étapes ; à la fin,
+        pouce levé vert + la commande si l'envoi a réussi, pouce baissé rouge + la commande et
+        la raison s'il a échoué.
+v8.24 : barre de messages : l'étape « Connexion » n'est plus affichée pendant un échange ;
+        le pouce levé remplace aussi « OK » en fin de message (« Lecture OK » devient
+        pouce + « Lecture »), et plus seulement « OK : » en tête.
+v8.23 : barre de messages pendant un échange avec le poste : triangle d'alerte, puis le
+        pourcentage réalisé, puis la commande envoyée et l'étape ; fin trait de progression en
+        bas de la barre. Commande réussie : un pouce levé vert remplace « OK : ».
+v8.22 : triangle d'alerte : il n'apparaissait pas pendant un échange avec le poste (la barre de
+        progression prenait toute la barre de messages). Il clignote maintenant à gauche de la
+        barre, devant la progression, à chaque lecture ou changement de réglage envoyé au poste,
+        et tant que le poste n'a pas été lu (le bandeau agenda attend alors).
+v8.21 : bouton RX/TX jaune-orangé (comme les autres boutons inactifs) en mode APRS ou SSTV.
+        Triangle d'alerte clignotant dans la barre de messages, sur toutes les pages : poste pas
+        encore lu, ou échange en cours avec lui (lecture, envoi d'un réglage, essai de
+        connexion) ; seule la barre est redessinée.
+        Carte APRS : bouton « Détail » : par défaut, seules les grandes villes sont nommées ; un
+        appui nomme toutes les communes, un autre revient aux grandes villes (gardé après un
+        redémarrage). Les noms ne sont plus dans les images : carte_gen.py les place (sans
+        chevauchement, à droite, à gauche, dessous ou dessus du point) et la carte les écrit en
+        police UI14. Images régénérées (carte_img.h plus léger : 2,28 Mo de programme au lieu
+        de 2,63 Mo).
+v8.20 : un mode à la fois : phonie (RX/TX), APRS ou SSTV. En mode APRS ou SSTV, le bouton
+        d'alternat est grisé « RX/TX » ; un appui renvoie au poste le réglage d'origine (sortie
+        du mode) sans passer en émission, et le bouton redevient bleu « RX ». « Retour » des
+        pages APRS et SSTV garde le mode actif.
+        Page APRS : boutons « Réception », ▲ et ▼ supprimés (la réception est toujours en marche
+        en mode APRS) ; la liste défile en glissant le doigt vers le haut ou le bas, un toucher
+        bref ouvre la carte. Ligne « Réception : … » supprimée ; triangle d'alerte clignotant en
+        haut à droite tant que le poste n'est pas lu et pendant chaque envoi de réglage au poste.
+v8.13 : page principale : APRS et SSTV juste après le bouton RX/TX (rangée du bas : RX/TX,
+        APRS, SSTV, Mémoires, Infos, Outils, Réglage).
+v8.12 : pages APRS et SSTV : « Quitter APRS » / « Quitter SSTV » supprimés ; « Retour » sort du
+        mode (réglage d'origine et TOT renvoyés au poste) et revient à la page principale.
+        Depuis la carte, « Retour » ramène à la page APRS sans quitter le mode.
+v8.11 : SSTV : 3e image à émettre « Ars-en-Ré (port, église) » : illustration du port avec
+        ses voiliers et bateaux de pêche, les maisons blanches aux volets verts et l'église
+        Saint-Étienne à flèche blanche et noire, F4GSC et le locator en incrustation
+        (sstv_ars.h, 22 Ko compressés ; dessinée par outils/sstv_ars.py). Les flèches ◀ ▶
+        parcourent mire, dernière image reçue (sautée s'il n'y en a pas) et Ars-en-Ré.
+v8.10 : APRS et SSTV : le bouton de la page principale ouvre la page ET passe dans le mode
+        (poste sur 144,800 ou 144,500 MHz) ; choisir un mode fait sortir de l'autre en un seul
+        envoi au poste (réglage d'origine et TOT remis). Dans les pages, « Mode APRS » /
+        « Mode SSTV » deviennent « Quitter APRS » / « Quitter SSTV » (retour au réglage
+        d'origine et à la page principale) ; « Retour » garde le mode en fond.
+        Page SSTV : bouton unique RX / TX (vert en réception, rouge en émission, ambre pendant
+        l'écriture du TOT) à la place de « Réception » et « Émettre l'image » ; le décodeur
+        tourne dès que le mode SSTV est actif. Spectre de l'image émise (mode et image choisis,
+        calculé sans émettre) avec les fréquences repères : 1100 / 1300 (bits VIS), 1200
+        (synchro, rouge), 1500 (noir), 1900 (en-tête VIS), 2300 (blanc).
+v8.03 : page Infos : serveur DHCP qui a donné l'adresse et adresse MAC de l'appareil qui
+        répond pour la passerelle 192.168.1.1 (repère un répéteur ou un 2e serveur DHCP) ;
+        mêmes renseignements dans le journal.
+v8.02 : TOT du poste (menu 9) réglé par la carte en SSTV : à l'activation du mode SSTV il est
+        porté à 300 s (une image Scottie DX dure 269 s) avec l'envoi de 144,500 MHz, et remis
+        à sa valeur d'avant à la fin du mode (valeur gardée après un redémarrage). Si le TOT
+        est encore trop court au moment d'« Émettre l'image », il est écrit d'abord (environ
+        15 s) et l'image part d'elle-même 3 s après ; un nouvel appui annule.
+        Bouton d'alternat « RX » en bleu.
+        Internet : DNS de secours 1.1.1.1 derrière celui de la box (8.8.8.8 si la box n'en
+        donne aucun), 3e serveur d'heure sans DNS (162.159.200.1) ; résultat du diagnostic
+        (Internet 1.1.1.1 et DNS) affiché sur la page Infos, refait toutes les 2 min tant que
+        l'heure manque.
+v8.01 : boutons des fonctions actives en bleu au lieu de vert : INV, Split, APRS et SSTV
+        (le bouton d'alternat reste vert « RX » / rouge « TX »).
+v8.00 : émission SSTV (page SSTV, cadre « Émission »).
+        Mode d'émission au choix (◀ ▶) : Robot 36, Robot 72, Martin M1, M2, Scottie S1, S2,
+        DX, PD 90, avec la durée de l'émission ; image au choix : mire de test (par défaut,
+        sstv_mire.h, 6,6 Ko compressés) ou dernière image reçue. « Émettre l'image » :
+        alternat, 200 ms de montée, en-tête VIS, lignes ; modulation de fréquence à phase
+        continue par l'I2S PDM sur GPIO11 (DMA), niveau audio de la page Réglage. L'image
+        qui part s'affiche avec un trait rouge sur la ligne en cours ; « Arrêter » coupe.
+        Exige le mode SSTV (144,500 MHz) ; refusée si la temporisation TOT du poste (menu 9,
+        lue à la connexion) est plus courte que l'émission. La coupure automatique du
+        programme (60 s) ne s'applique pas à une émission SSTV.
+        Vérifié sur PC : l'émission produite par la carte est relue par son décodeur.
+        « Essais audio » déplacé dans la page Réglage (Retour y ramène).
+v7.91 : correctif : la salve 1750 Hz était coupée juste après le début du ton (la sécurité des
+        essais audio arrêtait tout ton émis hors de la page Essais audio) ; elle ne
+        s'applique plus qu'aux essais. La durée réglée (page Réglage) est respectée.
+        outils/sstv_mire.py : mire de test SSTV (PNG) et fichiers WAV Robot 36, Martin M1,
+        Scottie S1, PD 90 à faire passer dans un émetteur pour essayer la réception.
+v7.90 : page « Réglage » (rangée du bas de l'écran principal), réglages mémorisés :
+        durée de la salve 1750 Hz (0,5 à 6 s, 3 s par défaut), niveau audio émis,
+        APRS : SSID, chemin (aucun, WIDE2-1, WIDE1-1, WIDE1-1,WIDE2-1), symbole (maison,
+        voiture, piéton, Yagi, camping-car, vélo, voilier, camion), altitude de la station
+        (envoyée « /A= » en pieds, ou non envoyée), préambule (150 à 1000 ms).
+        Écran principal : INV, Split et 1750 Hz en ambre comme la fréquence (vert quand
+        INV ou Split est actif, rouge pendant la salve). Pendant l'émission, la fréquence
+        affichée est celle émise (décalage ou Split compris), en rouge.
+v7.83 : 1750 Hz : salve de durée fixe, indépendante du doigt (la HF de l'émission créait de
+        faux relâchements sur la dalle et coupait la salve) : alternat, ton 150 ms plus
+        tard (montée de l'émetteur), 1,5 s de ton, retour en réception ; un 2e appui
+        arrête. Journal : début, fin, durée, ton émis ou non, cause d'un refus.
+v7.82 : écran principal : bouton « 1750 Hz » après le CTCSS RX : salve d'ouverture de
+        relais (alternat + ton de 1 750 Hz sur GPIO11) tant que le bouton est tenu,
+        0,6 s au moins, 3 s au plus ; refusée si le poste est occupé ou déjà en émission.
+        Boutons APRS et SSTV en vert quand le mode correspondant est actif.
+        Carte APRS : noms des stations (et de ma station) en petite police.
+v7.81 : Wi-Fi : recherche sur tous les canaux et connexion au point d'accès le plus fort
+        (box ou répéteur de même nom ; avant, le premier trouvé, souvent la box sur le
+        canal 1). Journal : point d'accès (fin de son adresse), canal et signal à chaque
+        connexion. Signal sous -75 dBm pendant 2 min : nouvelle recherche (au plus toutes
+        les 10 min). Le nom du réseau n'est plus affiché (journal, Outils).
+v7.80 : carte APRS navigable au doigt.
+        Glisser un doigt : déplacer la carte (haut, bas, gauche, droite). Écarter ou
+        rapprocher deux doigts : zoom continu, le point sous les doigts reste en place ;
+        en levant les doigts, l'image du niveau le plus proche est reprise (zoom net
+        quand l'échelle tombe juste). Toucher bref : choisir une station (comme avant).
+        Zoom − / + : autour du centre de la vue. Choisir une station dans la liste
+        recentre la carte sur ma station.
+        Images deux fois plus grandes que l'écran dans chaque sens (1,6 fois pour la
+        France), découpées en bandes de 16 lignes compressées en deflate, décompressées
+        à la demande par la ROM de l'ESP32 (tinfl) : 0,97 Mo pour les six zooms.
+        La vue reste dans l'image du zoom ; pour aller plus loin, dézoomer.
+v7.70 : réception SSTV (page SSTV).
+        Modes : Robot 36, Robot 72, Martin M1, Martin M2, Scottie S1, S2, DX, PD 90 ;
+        choisi tout seul par l'en-tête VIS. GPIO6 lu à 19 200 Hz (APRS et spectre :
+        moyenne de deux échantillons, 9 600 Hz). Démodulation I/Q à 1 900 Hz (passe-bas du
+        4e ordre), chaque ligne recalée sur son top de synchro, droite ajustée sur les
+        tops : inclinaison corrigée (horloges différentes). Image affichée agrandie
+        (×1,35) au fil de la réception ; état, ligne, son moyen, écart d'horloge.
+        Boutons : Mode SSTV (poste sur 144,500 MHz, réglage d'origine rendu ensuite ;
+        refusé si le mode APRS est actif, et réciproquement), Réception, Effacer.
+        Vérifié sur PC avec un encodeur des 8 modes (bruit, horloge ±0,3 %).
+        Correctif : cache des pages trop petit depuis la v7.30 (pages Essais audio et
+        Carte) : écriture hors du tableau.
+v7.62 : APRS : altitude du sol pour les stations qui ne transmettent pas la leur (et pour
+        ma station) : demandée à Open-Meteo (modèle de terrain Copernicus 90 m, par http,
+        20 positions par requête, dans la tâche réseau), refaite si une station bouge.
+        Affichée « sol 12 m » ; l'encadré donne aussi « vous x m ».
+v7.61 : APRS : altitude des stations, quand elles la transmettent : « /A=001234 » (pieds,
+        converti en mètres), Mic-E (« xyz} ») et positions compressées (octets cs).
+        Affichée à côté du nom sur la carte, dans l'encadré de la station touchée, dans la
+        liste (colonne Infos) et sur la page web /aprs ; avec deux stations : les deux
+        altitudes et leur écart. Le jeton d'altitude est retiré du commentaire.
+v7.60 : carte APRS.
+        Deux zooms de plus : rayon de 10 km et de 4 km (images avec les limites et les noms
+        de toutes les communes ; routes et fleuves Natural Earth omis, trop imprécis).
+        Sélection visible : la station touchée porte un anneau cyan numéroté « 1 » et la
+        barre d'état l'annonce ; une 2e station touchée porte « 2 » : ligne entre les
+        deux, distance et direction, et mention si l'une a relayé l'autre. Toucher la
+        station « 1 » ou une zone vide efface la sélection (message dans la barre d'état).
+        Rayon de détection du doigt porté à 30 px.
+v7.53 : Infos : force du signal Wi-Fi affichée en permanence (« FAIBLE » sous -75 dBm),
+        à la place de l'adresse du DNS.
+v7.52 : diagnostic réseau dans le journal, 15 s après la connexion Wi-Fi (puis toutes les
+        5 min tant que l'heure manque) : force du signal, canal, résolution DNS de
+        pool.ntp.org, connexion à Internet (1.1.1.1 port 80) et réponse de la box.
+v7.51 : bouton « Réception » de retour (en haut de la liste APRS, mémorisé) pour arrêter
+        la réception APRS en tâche de fond. Infos : « Heure inconnue » précise si le Wi-Fi
+        est connecté et que l'heure Internet (NTP) n'est pas encore arrivée.
+v7.50 : APRS.
+        Liste en petite police (Inter 14 px, nouvelle taille 1) : 13 stations à l'écran,
+        boutons ▲ ▼ pour faire défiler, 60 stations gardées en mémoire.
+        Cartes refaites avec des noms de villes plus petits (et plus nombreux).
+        Chemin d'une trame : toucher une station dans la liste (ou sur la carte) trace son
+        trajet station > relais > ma station, choisit le zoom qui montre tout le trajet et
+        affiche distance, direction, âge et chemin ; un relais dont la position n'a pas
+        encore été reçue est marqué (?) et sauté sur le tracé. Toucher la carte ailleurs
+        efface le chemin. La colonne Infos montre les relais réellement passés.
+        Correctif : une trame Mic-E courte (8 octets après le type) n'était pas placée.
+v7.41 : carte APRS de qualité : quatre images préparées sur PC (carte_img.h, 340 Ko de
+        flash) avec terres et mer, trait de côte IGN (îles de Ré, d'Oléron, d'Aix),
+        départements, fleuves, autoroutes et routes, zones urbaines, noms des communes
+        selon leur population (en français, avec l'article), pays voisins.
+        Zoom 0 (France) pour tous ; zooms 200 / 75 / 25 km faits pour le locator
+        IN96fe89mf : si le locator change, la carte simplifiée (traits) reprend.
+        Pour refaire les images : outils/carte_gen.py (voir l'en-tête du fichier).
+        Fond sombre sous les noms des stations pour qu'ils restent lisibles.
+v7.40 : carte APRS.
+        Sur l'écran (bouton « Carte » de la page APRS) : côtes et frontières (Natural
+        Earth 1:10 m, domaine public, fichier carte.h), 110 villes, votre station
+        (losange ambre) et les stations entendues (vert < 30 min, ambre < 2 h, gris
+        au-delà), cercles de distance ; zoom France / 200 / 75 / 25 km autour du locator.
+        Dans le navigateur : http://baofengrig.local/aprs, fond OpenStreetMap (Leaflet),
+        mise à jour toutes les 20 s, lien vers aprs.fi pour chaque station ;
+        données en JSON sur /aprs.json. La réception APRS est toujours en marche (le
+        bouton « Réception » laisse sa place à « Carte »).
+v7.32 : APRS : le souffle du récepteur (squelch ouvert) n'est plus compté comme des
+        trames erronées : seules les trames aux adresses AX.25 lisibles mais au CRC faux
+        sont comptées (« abîmées »). « Canal occupé » demande au moins 3 fanions à la
+        suite (préambule d'une vraie émission) au lieu d'un fanion isolé.
+v7.31 : bouton « Mode APRS » : le réglage en cours est mis de côté (gardé après un
+        redémarrage) et le poste est programmé sur 144,800 MHz, simplex, sans CTCSS ni DCS,
+        bande large ; la réception APRS se met en marche. Un nouvel appui renvoie le
+        réglage d'origine. La balise ne part que si le poste est sur 144,800 MHz.
+v7.30 : application APRS (144,800 MHz).
+        Page APRS : stations entendues (indicatif, heure, distance et direction depuis le
+        QRA locator, type et commentaire, relais utilisé), état de la réception.
+        Réception en tâche de fond : GPIO6 lu à 9600 Hz, deux démodulateurs AFSK 1200 en
+        parallèle (à retard et à corrélateurs avec gain séparé par tonalité, insensible à la
+        désaccentuation du poste), HDLC, contrôle du CRC ; positions non compressées,
+        compressées, Mic-E et objets. Chaque trame est écrite dans le journal (Infos).
+        Balise F4GSC-10 (symbole maison) : APZBRG via WIDE2-1, position du locator ;
+        arrêt / 10 / 20 / 30 / 60 min, bouton « Émettre » ; attend un canal libre (10 s
+        au plus). Modulation AFSK à phase continue par l'I2S en PDM sur GPIO11 (DMA).
+        Les essais audio (spectre, tons) passent sur leur propre page (bouton « Essais
+        audio ») ; spectre de 0 à 4,8 kHz. Boutons de tons : titre « Hz » raccourci.
+v7.22 : diagnostic de la réception série : à chaque Connexion, le journal (page Infos)
+        indique la broche réellement reliée à l'entrée RX de l'UART, une éventuelle
+        inversion, la vitesse et le niveau lu sur GPIO44 ; une entrée détournée est
+        remise sur GPIO44.
+v7.21 : essai d'émission : le mode sinus est supprimé, le ton est toujours un carré
+        produit par la PWM matérielle (continu). Neuf tons au choix : 300, 600, 1000,
+        1200, 1750, 2000, 2200, 2400 et 2700 Hz. Le bouton « Émettre » est élargi.
+v7.20 : essai d'émission : bouton « Carré / Sinus ». Carré (par défaut) : la PWM
+       matérielle tourne directement à la fréquence du ton (1750 Hz…), sans calcul
+       ni interruption : ton parfaitement continu ; le filtre RC et celui du micro
+       du poste l'arrondissent ; le niveau agit sur le rapport cyclique. Sinus : la
+       méthode précédente (PWM 78 kHz modulée), écran figé pendant l'émission.
+       Ligne d'envoi : résistance série 330 Ω (1 kΩ donnait 1 V au niveau bas).
+v7.19 : ton d'essai continu : l'interruption à 20 kHz qui calcule la sinusoïde est en
+       RAM interne et écrit directement les registres de la PWM (plus d'appel à du
+       code en flash, ralenti quand l'écran sollicite la PSRAM) ; pendant l'émission
+       d'essai, l'écran n'est redessiné qu'une fois par seconde et le spectre est en
+       pause (haut-parleur coupé en émission de toute façon).
+v7.18 : poste absent : le bandeau de l'agenda n'est plus effacé par les essais de
+       connexion. Une même erreur répétée garde l'heure de sa première apparition
+       (le bandeau revient 10 s après) ; plus de fenêtre d'erreur pour la lecture
+       automatique du démarrage ni pour les envois automatiques, seulement le message
+       « POSTE ABSENT OU ÉTEINT : TOUCHER CONNEXION ».
+v7.17 : agenda de nouveau lisible : les essais audio (V7.15) occupaient 13 Ko de RAM
+       interne en permanence (tampons de FFT) et 6 Ko de plus (tâche) après une
+       visite de la page APRS ; la connexion chiffrée vers Google n'avait plus
+       assez de place. Tampons passés en PSRAM, tâche supprimée en quittant la page.
+v7.16 : essai d'émission corrigé : GPIO11 restait à 3,3 V. Sur l'ESP32-S3, la PWM
+       est cadencée par le quartz de 40 MHz, qui ne permet pas 78 kHz sur 10 bits :
+       elle était refusée. Désormais 9 bits (40 MHz / 512 = 78,125 kHz), même niveau
+       de sortie. Le bouton indique « PWM OK » ou « PWM ARRÊTÉE » pendant l'essai, et
+       un refus de la PWM est signalé (« PWM IMPOSSIBLE SUR GPIO11 »).
+v7.15 : page APRS = essais de l'interface audio (audio.h).
+       Réception : spectre en direct du son reçu sur GPIO6 (ADC 10 kHz, FFT 1024
+       points, 0 à 5 kHz, -90 à 0 dB, repères 1200 / 1750 / 2200 Hz), fréquence et
+       niveau du pic, tension crête à crête, tension de repos (1,65 V attendus),
+       alerte SATURATION. Émission : ton sinusoïdal 1000 / 1200 / 1750 / 2200 Hz en
+       PWM 78 kHz sur GPIO11, niveau 5 à 100 %, avec ou sans alternat (PTT),
+       arrêt automatique après 30 s. Tout s'arrête en quittant la page.
+v7.14 : coefficient de marée (« Coef. 92 · 88 », deux prochaines pleines mers),
+       calculé comme le SHOM d'après le marnage à Brest : demi-marnage / 3,05 m
+       × 100, sur la hauteur d'eau d'Open-Meteo Marine au large de Brest. Couleur :
+       gris morte-eau (< 70), jaune vive-eau (70 à 99), orange grande marée (≥ 100).
+v7.13 : horloge à aiguilles, colonne de gauche : pression atmosphérique au niveau
+       de la mer (hPa) avec petit baromètre et tendance sur 3 h (▲ hausse, ▼ baisse,
+       = stable) ; les 3 prochaines marées (PM pleine mer, BM basse mer) avec heure
+       et hauteur par rapport au niveau moyen, calculées sur la hauteur d'eau
+       horaire d'Open-Meteo Marine (modèle, ±10 min ; pas pour la navigation),
+       relues toutes les heures. Agenda : « Jusqu'à 12:00 » pour un événement en cours.
+v7.12 : agenda sur l'horloge à aiguilles : sous la date, l'heure (ou « Journée »,
+       « En cours ») et le titre du prochain événement du jour ; s'il y en a
+       plusieurs, ils s'affichent à tour de rôle toutes les 4 s (« 1/2 », « 2/2 »).
+v7.11 : agenda : une redirection vers la page de connexion Google n'est plus suivie
+       (elle bloquait la tâche réseau) ; le journal indique de régler le déploiement
+       du script sur « Qui a accès : Tout le monde ».
+v7.10 : agenda : « 302 puis 302 » corrigé, les redirections du script Google sont
+       suivies jusqu'à 6 fois (adresses relatives comprises), chacune sur une
+       connexion neuve. Le journal donne le chemin complet (« 302 script.google.com
+       > 200 script.googleusercontent.com ») et signale une demande de connexion Google.
+v7.9 : diagnostic de la tâche réseau : Infos affiche l'étape en cours (« Tâche
+       réseau : serveur depuis n s » ou « au repos ») ; le journal note le démarrage
+       et sa cause (plantage, chien de garde…), le début et la fin de chaque lecture
+       météo / agenda. Pile de la tâche 16 Ko, poignée de main chiffrée limitée à 15 s.
+v7.8 : agenda : « SSL - The connection indicated an EOF » corrigé. La redirection
+       du script Google (/exec → script.googleusercontent.com) est suivie sur une
+       connexion neuve, avec un second essai si la connexion coupe. Le journal
+       donne les deux codes (« 302 puis 200 ») et la RAM interne libre.
+v7.7 : agenda Google (facultatif) : événements du jour dans la barre d'état de la
+       page principale (« Agenda », bandeau défilant), lus toutes les 10 min par
+       un petit script Google Apps Script à votre nom. Mise en place : voir
+       AGENDA_Google.txt, puis AGENDA_URL dans secrets.h.
+v7.6 : Outils › Météo : « Commune » à saisir au clavier (accents inutiles) ; la
+       position est trouvée par le géocodage Open-Meteo (sans clé), l'homonyme le
+       plus proche du locator est retenu, et la prévision est faite pour elle.
+       « Auto » revient à la recherche par le locator. Correction : en mer,
+       OpenStreetMap renvoyait « France métropolitaine », désormais refusé.
+v7.5 : tâche météo remise en RAM interne (pile en PSRAM abandonnée par prudence),
+       erreur de chiffrement effacée à chaque requête (plus de vieux message),
+       Infos : ligne de diagnostic réseau (passerelle, DNS, RAM interne libre).
+v7.4 : la recherche de secours (BigDataCloud) ne retient plus qu'une commune :
+       si le centre du locator est en mer, elle essaie deux couronnes de 8 points
+       (~8 et ~16 km) et donne la prévision pour le point où la commune a été
+       trouvée. L'ancienne réponse « France métropolitaine » est oubliée.
+v7.3 : échec « OSM -1, BigDataCloud -1 » = connexion sécurisée impossible, très
+       probablement faute de RAM interne pour le chiffrement. Corrigé : tâche
+       météo permanente avec sa pile en PSRAM, tableaux de travail des mémoires
+       en PSRAM (~31 Ko de RAM interne libérés), Open-Meteo et BigDataCloud
+       d'abord en http simple (sans chiffrement). Le diagnostic donne aussi le
+       message d'erreur du chiffrement et la RAM interne libre.
+v7.2 : recherche de la ville plus robuste : requêtes en HTTP/1.0, délais de 10 s,
+       service de secours BigDataCloud si OpenStreetMap ne répond pas. Ligne
+       « Météo » dans Outils : ville trouvée et sa position, ou la cause de
+       l'échec (codes HTTP), aussi écrite dans le journal. Ressaisir le locator
+       (même identique) relance la recherche ; sinon nouvel essai toutes les 10 min.
+v7.1 : en-tête de la page principale : QRA locator puis indicatif, à droite.
+       Météo : la localité la plus proche du locator est cherchée une fois
+       (OpenStreetMap / Nominatim ; si le centre du carré est en mer, 8 points
+       autour à ~8 km), gardée en mémoire, et la prévision est donnée pour elle.
+       Son nom s'affiche au-dessus du locator, à gauche de l'horloge.
+v7.0 : rangée 2 de l'écran principal : INV et Split avant Puiss.
+       Outils › Station : indicatif (affiché dans l'en-tête et sur le cadran) et
+       QRA locator (2 à 10 caractères, ex. IN96fe89mf), saisis au clavier et gardés
+       en mémoire. La météo est prise au centre du carré du locator (affiché en
+       haut à gauche de l'horloge). Ajout de l'humidité relative et du vent
+       (vitesse, direction, flèche, rafales).
+v6.9 : météo de La Rochelle autour de l'horloge à aiguilles (meteo.h) : à gauche
+       le temps actuel (icône, température, libellé), à droite aujourd'hui, demain
+       et après-demain (icône, mini / maxi). Source Open-Meteo (gratuit, sans clé),
+       lue en tâche de fond toutes les 30 min quand le Wi-Fi est connecté.
+       Autre ville : METEO_LAT / METEO_LON / METEO_VILLE en tête de meteo.h.
+v6.8 : horloge à aiguilles bien ronde (les pixels de la dalle 7" sont un peu plus
+       larges que hauts : abscisses corrigées de 0,933).
+       Identifiants Wi-Fi et mot de passe OTA sortis dans secrets.h, qui n'est plus
+       livré dans l'archive. Première fois : copier secrets_exemple.h en secrets.h
+       et le remplir (WIFI_SSID, WIFI_PASS, OTA_PASS). Sans secrets.h, le programme
+       compile avec le modèle, sans Wi-Fi.
+v6.7 : rangée CTCSS : listes TX et RX plus étroites et rapprochées. Appui de plus
+       d'1 s sur la date/heure de l'en-tête : horloge à aiguilles plein écran
+       (date en bas du cadran) ; un nouvel appui revient à l'affichage numérique.
+v6.6 : en-tête : date puis heure, même taille. Rangée CTCSS : « TX » et « RX »
+       avec chacun une liste ; toucher la liste ouvre une grille des 50 tons
+       (et « Aucun »), le ton en cours en surbrillance.
+v6.5 : date à côté de l'heure dans l'en-tête de l'écran principal. Outils :
+       rangée « Heure » (date, heure locale, UTC, source), bouton « Régler »
+       (réglage à la main jour / mois / année / heure / minute / seconde, écrit
+       aussi dans l'horloge I2C) et bouton « NTP » (mise à l'heure par Internet).
+v6.4 : le pas choisi est maintenant écrit dans le poste (menu 1 STEP, octet 22
+       du VFO) et le pas du poste est repris à la lecture ; liste 2,5 / 5 / 6,25
+       / 10 / 12,5 / 20 / 25 / 50 k (pas du poste, 20 et 50 k depuis BFB291)
+       + 100 k / 1 M (flèches seulement). Clavier du nom : fond gardé en
+       mémoire, chaque touche ne redessine que le texte (saisie bien plus rapide).
+v6.3 : horloge temps réel I2C (module Tiny RTC DS1307, ou DS3231) à l'adresse
+       0x68 sur le bus I2C de la carte (SDA GPIO8, SCL GPIO9). Heure reprise au
+       démarrage, remise à l'heure par NTP dès que le Wi-Fi est là (puis toutes
+       les 6 h). Heure locale (Paris) en haut à gauche de l'écran principal ;
+       date, heure locale, UTC et source dans Infos. Nouveau fichier horloge.h.
+v6.2 : fréquence hors bande amateur (144-146 / 430-440 MHz, réception ou
+       émission) affichée en rouge clignotant, sur l'écran principal et dans le
+       pavé de saisie, avec « HORS BANDE AMATEUR » ; elle reste permise.
+v6.1 : fréquence saisie au pavé numérique acceptée telle quelle (au 10 Hz près),
+       sans tenir compte du pas ni exiger un multiple de 2,5 / 6,25 kHz. Le pas
+       ne sert plus qu'aux flèches ▲ ▼.
+v6.0 : alternat déplacé sur GPIO13 (contact DAT0/MISO, broche 7 du lecteur
+       microSD), GPIO12 ayant été abîmée par la HF avant la pose de la ferrite.
+       Câblage inchangé par ailleurs : GPIO13 -> R9 4,7 kΩ -> base de Q1.
+v5.9 : retour en RX fiabilisé pendant l'émission réelle : la touche RX/TX est
+       reconnue sur n'importe quel point posé (un faux point dû à la HF ne la
+       bloque plus) ; doigt considéré levé sans mesure fraîche pendant 150 ms ;
+       dalle tactile réinitialisée après 30 lectures I2C en échec. Secours :
+       bouton « Repasser en réception (RX) » sur la page web (adresse /rx).
+v5.8 : noms des signaux de la liaison série clarifiés (code, analyseur logique,
+       manuel, schémas) :
+         TXESP32 = GPIO43 -> 1 kΩ -> RXPoste (corps du jack 3,5 mm, aussi PTT)
+         RXESP32 = GPIO44 <- TXPoste (anneau du jack 2,5 mm)
+         GND -> corps du jack 2,5 mm
+v5.7 : flèches ▼ / ▲ moins hautes ; relief renforcé sur tous les boutons
+       (flanc plus épais, ombre plus dense, face plus contrastée).
+v5.6 : flèches ▼ / ▲ côte à côte sous le pavé ; boutons gris avec le même
+       relief que les boutons colorés (face plus claire, flanc sombre, reflet).
+v5.5 : VFO : Pas monte en première rangée à côté de Décalage ; Mod. et SQL
+       (squelch) passent en deuxième rangée ; les flèches ▲ / ▼ sont sous le
+       pavé, dans un cadre de la même largeur.
+v5.4 : boutons en relief plus marqué (ombre plus profonde, flanc inférieur
+       plus sombre, reflet) ; plus d'arête blanche : le contour garde la
+       couleur du bouton (jaune, vert, rouge, gris).
+v5.3 : VFO : le cadre Décalage passe en première rangée, Puiss. en deuxième
+       (avec INV, Split, Pas et les flèches). Mémoires, éditeur de canal :
+       mode relais possible (boutons − / + et case de l'écart à toucher pour
+       le changer, 0,600 MHz en VHF et 9,400 MHz en UHF par défaut).
+v5.2 : correction : le bouton RX passait en TX puis revenait aussitôt en RX (coupure TOT
+       déclenchée à tort dès l'appui). Mémoires : canaux VHF en jaune-orangé, UHF en vert.
+v5.1 : boutons Mémoires, Infos, Outils, APRS, SSTV en jaune-orangé (couleur du titre).
+v5.0 : en-tête « BaofengRig 2026 V5.0 » au centre, F4GSC à droite ; bouton SSTV (page à venir)
+       après APRS ; boutons Mémoires, Infos, Outils, APRS, SSTV en vert (comme RX) ;
+       flèches haut / bas à la place de Puissance (rangée Décalage), Puissance en début de
+       première rangée.
+v4.9 : bouton d'alternat RX (vert) / TX (rouge) sur l'écran principal : GPIO12 (contact CLK du
+       lecteur microSD) commande le transistor qui met la ligne RXPoste/PTT à la masse ; coupure
+       automatique après 60 s, émission refusée pendant un échange avec le poste ou la
+       passerelle, échanges refusés pendant l'émission, alternat relâché au démarrage et
+       pendant une mise à jour par Wi-Fi. En-tête : BaofengRig au centre, F4GSC 2026 Vx.y à
+       droite. Barre de messages en bas de toutes les pages : message, barre de progression,
+       temps d'émission, bouton « Modifié ».
+v4.8 : passerelle USB : l'ouverture du port par CHIRP ou le flasheur (DTR / RTS) ne redémarre
+       plus la carte (redémarrage par l'USB bloqué tant que la passerelle est active).
+v4.7 : Outils : « Passerelle USB » : la carte sert de câble de programmation ; le PC (CHIRP,
+       flasheur web, outil Quansheng) voit le poste par le port COM de la carte, à la vitesse
+       choisie dans Outils ; journal USB coupé et poste laissé au PC pendant la passerelle.
+v4.6 : analyseur logique : bouton « Effacer la trace » ; messages de capture en cours en jaune.
+v4.5 : analyseur logique (/trace) : déclenchement sur un octet ou une suite d'octets (jusqu'à 16,
+       en hexadécimal), reçus, envoyés ou les deux ; capture circulaire une fois armée (l'avant
+       du déclenchement est gardé), arrêt après la durée choisie, trait rouge à l'instant trouvé.
+v4.4 : moniteur de RXESP32 : ce que le poste envoie hors échange (ex. à sa mise sous tension) est
+       écrit dans le journal en hexadécimal (trame Quansheng désembrouillée si reconnue).
+v4.3 : la barre de titre affiche la version du logiciel (V4.3) ; rappel interne sur RXESP32 (GPIO44).
+v4.2 : Quansheng : diagnostic de la connexion dans le journal (« rien reçu sur RXESP32 » ou
+       octets reçus en hexadécimal si la réponse est illisible).
+v4.1 : Outils : bouton « Connexion » (réglages puis mémoires du poste choisi) ; les listes Poste
+       et Vitesse restent utilisables pendant un échange (lecture du démarrage comprise) :
+       l'échange est arrêté puis le choix appliqué, sans message d'erreur ; changer de poste
+       ne lance plus de lecture et n'envoie rien de l'ancien poste. Le poste et la vitesse
+       choisis sont retenus : au démarrage suivant, la lecture se fait sur ce poste.
+v4.0 : choix du poste dans Outils : Baofeng UV-5R / RT5R ou Quansheng UV-K5(8), même câble et
+       même interface électrique ; liste de la vitesse de la liaison (4800 à 38400 bauds,
+       retenue pour chaque poste : 9600 pour le Baofeng, 38400 pour le Quansheng par défaut).
+       Quansheng : protocole propre (trames AB CD brouillées, CRC), pas de mode clonage ;
+       réglage des lignes A / B, squelch, ligne active, SPLIT par écart sur le VFO, INV,
+       200 canaux (noms de 10 caractères, numérotés 1-200 comme sur le poste), lecture,
+       modification, ajout, effacement, scan ; chaque écriture est relue puis le poste
+       redémarre pour prendre les nouvelles valeurs. Mémoires séparées pour chaque poste
+       (memoires.json / memoires_k5.json). « RX seul » indisponible sur le Quansheng.
+       Page /trace : décodage à la vitesse choisie.
+v3.9 : bouton « Lire » de l'écran principal devenu « Importer », déplacé dans Outils
+       (lit le réglage actuel du poste et revient à l'écran principal) ; rangée du bas :
+       Mémoires, Infos, Outils, APRS.
+v3.8 : Mémoires : bouton « Ajouter canal » = réglage actuel du VFO (SPLIT compris) placé dans
+       le premier canal libre ; le clavier du nom s'ouvre, puis OK l'ajoute et l'écrit
+       dans le poste (Annuler : rien n'est ajouté).
+v3.7 : en-tête « BaofengRig  F4GSC 2026  V1.0 » ; chaque envoi rappelle la commande dans le
+       message d'état, la barre de progression et le journal (ex. « Puiss. Low · Squelch 3 »,
+       « SPLIT RX … · TX … », « Canal 5 REL 1 ») ; le bouton Split change de couleur avant
+       l'envoi au poste ; arête claire du cadre fréquences et du pavé sur les quatre côtés.
+v3.6 : Mémoires : appui court (< 1 s) sur un canal = fenêtre de modification (nom au clavier,
+       réception, émission / Simplex / RX seul, CTCSS TX et RX, puissance, WFM/NFM, scan) ;
+       chaque canal modifié, effacé ou changé de scan est écrit seul dans le poste
+       automatiquement (barre de progression). Boutons VFO, Écrire dans la radio et
+       + VFO actuel supprimés. Bas et droite des cadres fréquences et pavé en sombre.
+v3.5 : Split après INV ; bordures des cadres fréquences et pavé plus fines et plus en relief ;
+       Mémoires : appui long (1 s) sur un canal = programmé dans le poste, curseur de défilement
+       pour parcourir tous les canaux (plus de boutons Page ni Poste).
+v3.4 : cadre « Décalage » (− / + / Split et liste des écarts) ; SPLIT : émission et réception
+       sur deux fréquences quelconques (canal 127 du poste, remis en état à la désactivation ;
+       toucher la case TX pour saisir l'émission) ; squelch en liste 0-9 ; plus de bouton V/U
+       (toucher la ligne A ou B) ; cadres en relief.
+v3.3 : cadres Relais (− / + et liste des écarts), Pas (liste), Puissance (High / Low),
+       CTCSS et Mod. (WFM / NFM) ; rangée Lire · Mémoires · Infos · Outils · APRS ;
+       Wi-Fi : reconnexion automatique, causes de déconnexion dans le journal ;
+       capture du démarrage lancée après le Wi-Fi.
+v3.2 : pavé numérique dans son propre cadre à droite (même hauteur que le cadre des fréquences) ;
+       analyseur logique en route dès le démarrage (trace jusqu'à la 1re lecture réussie).
+v3.1 : aucune écriture en flash pendant un échange (sauvegardes, réglages et mémoires écrits
+       après) ; la console USB n'est plus écrite par la tâche radio.
+v3.0 : chaque commande part d'un seul bloc (les pauses entre octets ajoutées en v2.3 faisaient
+       rejeter les commandes de lecture par le poste : « en-tête introuvable à 0x1E80 »).
+v2.9 : interruptions de la trace actives seulement pendant une capture (le souffle du squelch
+       ouvert pouvait provoquer un orage d'interruptions qui bloquait la page web et la liaison).
+v2.8 : tâche radio sur le cœur 1 (plus retardée par le Wi-Fi) ; reprise automatique d'un poste
+       resté en mode clonage après un échange interrompu (plus besoin de l'éteindre).
+v2.7 : page /trace : octets envoyés et reçus par le programme en hexadécimal (horodatés) ;
+       décodage des lignes insensible au retard des interruptions.
+v2.6 : analyseur logique des lignes TXESP32/RXESP32 : http://baofengrig.local/trace (forme d'onde,
+       octets décodés, lignes basses longues sur TXESP32 en rouge, export CSV).
+v2.5 : page web « Alternat (PTT) et liaison » : écart entre octets réglable sans recompiler,
+       test du seuil d'alternat (N octets choisis, écart choisi, horodatés dans le journal).
+v2.4 : plus d'envoi « de reprise » vers un poste au repos (REPRISE_SESSION en tête de radio.h),
+       étapes horodatées dans le journal, micrologiciel et identifiant du poste dans INFOS.
+v2.3 : plus d'émission parasite au début des échanges : octets envoyés avec un temps de repos
+       (réglable : ESPACE_OCTET_US en tête de radio.h), lecture simple quand la liaison est propre.
+       Matériel : résistance de 1 kΩ (ou 2,2 kΩ) en série sur TXESP32 (GPIO43 -> RXPoste, corps du 3,5 mm).
+v2.2 : squelch ouvert (SQL 0) : les octets parasites dus au souffle sont ignorés, chaque bloc
+       est lu deux fois à l'identique, un échange perturbé est repris puis recommencé (2 fois).
+       Conseil : volume du poste au minimum pendant les échanges si le squelch est à 0.
+v2.1 : liaison avec le poste plus sûre : seule la séquence RT5R est envoyée, reprise d'une
+       session interrompue, console uniquement sur la prise USB, 4 s de silence au démarrage,
+       rafraîchissement limité à la barre de progression pendant les échanges.
+v2.0 : nouveau rendu : police Inter et chiffres d'afficheur DSEG7 lissés, coins arrondis,
+       dégradés, ombres douces ; pages mises en cache pour un affichage rapide.
+v1.5 : boutons et cadre de l'afficheur en relief ; « + VFO ACTUEL » dans la page Mémoires.
+v1.4 : petit pavé numérique en haut à droite, qui s'agrandit quand on le touche.
+v1.3 : PAVÉ en haut à droite, WFM/NFM, plus de bouton RÉGLER ni de message « poste réglé ».
+v1.2 : envoi automatique au poste après chaque changement, barre de progression.
+v1.1 : police lissée (DejaVu Sans Mono, accents), chiffres 7 segments biseautés.
+BaofengRig (programme PC v5.17) porté sur l'écran tactile 7" Waveshare ESP32-S3-Touch-LCD-7,
+SANS la partie émission (PTT, 1750 Hz, audio, TOT). Câblage et commutateur (UART2) inchangés.
+
+Fichiers (tous dans le dossier Quansheng_ESP32) :
+  Quansheng_ESP32.ino    programme principal (Wi-Fi : SSID et mot de passe en tête du fichier)
+  ecran.h  police.h  tactile.h  radio.h  memoires.h  trace.h  trace_page.h
+  LICENCE_Inter.txt, LICENCE_DSEG.txt : licences libres (SIL OFL) des deux polices utilisées
+  partitions.csv         2 x 3 Mo pour la mise à jour par Wi-Fi + 1,9 Mo pour mémoires et sauvegardes
+
+Réglages Arduino IDE (Outils)
+  Carte : Waveshare ESP32-S3-Touch-LCD-7     Flash Size : 8MB
+  PSRAM : Enabled                            Partition Scheme : Custom
+  Le PREMIER chargement se fait par câble (la table de partitions change) :
+  prise « USB » en maintenant BOOT pendant un appui sur RESET, ou UART1 avec le commutateur sur UART1.
+  Ensuite : mises à jour par Wi-Fi (port réseau « quansheng-esp32 », mot de passe f4gsc).
+
+Écran principal
+  Ligne A = VHF (haut), ligne B = UHF (bas) ; la ligne active est en grand avec le curseur.
+  Toucher l'autre ligne ou V/U : change de ligne et l'envoie tout de suite au poste.
+  Toucher un chiffre (100 MHz à 10 kHz) : il est souligné, ▲ ▼ le règlent ; sinon ▲ ▼ avancent
+  du PAS choisi (2.5k à 1M). Appui maintenu : répétition. Petit pavé en haut à droite :
+  le toucher l'agrandit ; le chiffre touché est déjà saisi. OK valide la fréquence (en MHz).
+  SIMPLEX / RELAIS + / RELAIS -, ÉCART (0.600, 1.600, 7.600, 9.400), PUISS. H/B, WFM/NFM (bande large / étroite),
+  CTCSS TX et RX (◀ ▶), SQL – + (squelch du poste).
+  Chaque changement (fréquence, mode, écart, puissance, largeur, CTCSS, squelch, canal copié)
+  part automatiquement au poste 1,2 s après la dernière touche : plusieurs réglages faits à la
+  suite partent ensemble. La barre en haut de l'écran suit le transfert (connexion, lecture,
+  écriture, redémarrage du poste, vérification ; ≈ 15 s). Un changement fait pendant un
+  transfert part au transfert suivant.
+  Si un envoi échoue, deux nouveaux essais sont faits 10 s plus tard ; « MODIFIÉ » (en haut à droite)
+  reste affiché tant que le poste n'a pas reçu le réglage : le toucher le renvoie.
+  LIRE : lit le poste.
+  INV : écoute sur l'entrée du relais ; second appui : retour.
+  INFOS : réglages lus dans le poste (mode, squelch, pas, VOX, bip, TOT) et fin du journal.
+
+Mémoires
+  Liste des canaux enregistrée dans la carte (memoires.json, même format que le PC).
+  Toucher une ligne pour la choisir, la case SCAN pour l'inclure ou non dans le scan.
+  ▶ POSTE : programme le canal dans le poste (ligne de sa bande).  ▶ VFO : le copie dans le VFO.
+  + VFO ACTUEL : enregistre le réglage affiché dans le premier canal libre.
+  LIRE LA RADIO : remplace la liste par les 128 canaux du poste.
+  ÉCRIRE DANS LA RADIO : écrit la liste (les canaux absents sont effacés ; sauvegarde avant).
+  Noms et modifications détaillées : sur le PC, puis Export / Import par la page web.
+
+Page web  http://quansheng-esp32.local  (ou l'adresse IP, visible dans INFOS)
+  Lire / Régler, Exporter et Importer les mémoires (fichier JSON du programme PC),
+  téléchargement des sauvegardes (.bin, faites avant chaque écriture), journal.
+
+Non repris : PTT, 1750 Hz, audio, TOT (émission non câblée), SPLIT, import CSV.

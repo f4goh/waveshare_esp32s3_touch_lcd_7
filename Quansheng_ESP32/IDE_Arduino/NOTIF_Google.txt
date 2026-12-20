@@ -1,0 +1,38 @@
+Quansheng_ESP32 – notifications APRS par courriel (version 9.19 et suivantes) – F4GSC
+=====================================================================================
+
+La carte envoie ses courriels de notification par le MÊME script Google que l'agenda (adresse
+AGENDA_URL de secrets.h). Le script les expédie depuis votre compte Google vers votre propre adresse
+Gmail : aucun mot de passe de messagerie n'est mis dans la carte.
+
+1. Dans script.google.com, ouvrir le projet du script de l'agenda et AJOUTER ces lignes au tout début
+   de la fonction doGet, juste après la ligne « function doGet(e) { » :
+
+  if (e && e.parameter && e.parameter.notif) {              // Quansheng_ESP32 : courriel de notification
+    var moi = Session.getEffectiveUser().getEmail();
+    MailApp.sendEmail(moi, e.parameter.sujet || 'Quansheng_ESP32', e.parameter.texte || '');
+    return ContentService.createTextOutput('OK').setMimeType(ContentService.MimeType.TEXT);
+  }
+
+2. Ajouter aussi, à la fin du fichier, cette petite fonction :
+
+function autoriserCourriel() {                             // à exécuter une fois depuis l'éditeur
+  Logger.log('Courriels restants aujourd\'hui : ' + MailApp.getRemainingDailyQuota());
+}
+
+3. Enregistrer. En haut, choisir la fonction « autoriserCourriel » puis « Exécuter » : Google demande
+   l'autorisation d'envoyer des courriels en votre nom (accepter, comme pour l'agenda).
+
+4. « Déployer » › « Gérer les déploiements » › crayon (Modifier) › Version : « Nouvelle version » ›
+   « Déployer ». L'adresse /exec ne change pas.
+
+5. Sur la page web de la carte : http://quansheng-esp32.local/notif (lien « Notifications APRS » de
+   la page d'accueil) : cocher « Notifications activées », remplir les départements et/ou indicatifs
+   surveillés, « Enregistrer », puis « Envoyer un courriel d'essai ».
+
+Remarques
+- Un compte Gmail gratuit peut envoyer environ 100 courriels par jour par un script ; la carte
+  n'envoie qu'un courriel par station et par raison sur la période choisie (6 h par défaut).
+- Le journal de la carte note chaque courriel envoyé, ou la réponse du script en cas d'échec
+  (« Notification non envoyée (code …) ») : un code autre que 200 ou une réponse qui ne commence pas
+  par « OK » signifie que les lignes ci-dessus ne sont pas encore déployées.

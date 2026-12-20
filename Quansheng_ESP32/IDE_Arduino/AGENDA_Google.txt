@@ -1,0 +1,138 @@
+Quansheng_ESP32 – Agenda Google : événements du jour dans le bandeau de la page principale
+==========================================================================================
+
+Principe : un petit script Google (Apps Script), à votre nom, lit vos agendas et ne renvoie
+à la carte que les événements d'aujourd'hui. Votre mot de passe Google n'est jamais dans la
+carte. L'accès est en lecture seule ; vous pouvez le supprimer à tout moment.
+
+1. Sur un PC, ouvrir https://script.google.com (même compte que votre agenda Gmail),
+   cliquer « Nouveau projet », le nommer « BaofengRig agenda ».
+
+2. Effacer le contenu de Code.gs et coller ceci :
+
+// ---- début du script ----
+// Événements d'aujourd'hui de tous vos agendas, pour BaofengRig ESP32.
+// Diagnostic : ouvrir l'adresse /exec suivie de ?diag=1
+function doGet(e) {
+  var diag = e && e.parameter && e.parameter.diag;
+  var debut = new Date(); debut.setHours(0, 0, 0, 0);       // minuit (fuseau du projet)
+  var fin = new Date(debut.getTime() + 24 * 3600 * 1000);
+  var tz = Session.getScriptTimeZone();
+  var ev = [], info = [];
+  CalendarApp.getAllCalendars().forEach(function (cal) {
+    var liste = cal.getEvents(debut, fin);
+    info.push(cal.getName() + ' : ' + liste.length + ' événement(s)');
+    liste.forEach(function (x) {
+      var jour = x.isAllDayEvent();
+      ev.push({
+        t: jour ? 0 : x.getStartTime().getTime(),
+        d: jour ? '-' : Utilities.formatDate(x.getStartTime(), tz, 'HH:mm'),
+        f: jour ? '-' : Utilities.formatDate(x.getEndTime(), tz, 'HH:mm'),
+        n: x.getTitle().replace(/[|\r\n]/g, ' ')
+      });
+    });
+  });
+  ev.sort(function (a, b) { return a.t - b.t; });           // journée entière d'abord
+  var txt = 'AGENDA\n' + ev.map(function (x) { return x.d + '|' + x.f + '|' + x.n; }).join('\n');
+  if (diag) txt += '\n\n--- diagnostic ---\nfuseau du projet : ' + tz +
+                   '\nde ' + debut + '\nà  ' + fin + '\n' + info.join('\n');
+  return ContentService.createTextOutput(txt).setMimeType(ContentService.MimeType.TEXT);
+}
+// ---- fin du script ----
+
+3. Enregistrer (icône disquette). Cliquer « Exécuter » une fois : Google demande
+   l'autorisation de lire votre agenda (« Examiner les autorisations », choisir le compte,
+   « Paramètres avancés » › « Accéder à BaofengRig agenda », « Autoriser »).
+
+4. « Déployer » › « Nouveau déploiement » › type « Application Web » :
+     - Exécuter en tant que : Moi
+     - Qui a accès : Tout le monde
+   « Déployer », puis copier l'« URL de l'application Web »
+   (https://script.google.com/macros/s/……/exec).
+   Vérification : l'ouvrir dans le navigateur doit afficher « AGENDA » puis vos événements.
+   Ajouter ?diag=1 à la fin de l'adresse affiche en plus le fuseau horaire, la journée
+   cherchée et le nombre d'événements trouvés dans chacun de vos agendas.
+
+   Après toute modification du script : « Déployer » › « Gérer les déploiements » ›
+   crayon (Modifier) › Version : « Nouvelle version » › « Déployer ». L'adresse /exec
+   ne change pas (un « Nouveau déploiement » en créerait une autre).
+
+5. Dans secrets.h (à côté de Quansheng_ESP32.ino), ajouter la ligne :
+
+   #define AGENDA_URL "https://script.google.com/macros/s/……/exec"
+
+   puis recompiler et téléverser.
+
+Fonctionnement : la carte relit l'agenda toutes les 10 minutes et au changement de jour.
+Sur la page principale, quand aucun message n'est affiché depuis 10 s, la barre d'état
+montre « Agenda » puis les événements du jour pas encore terminés (« Journée », « En cours »
+ou l'heure de début) ; le texte défile s'il est trop long. Le journal (page Infos ou web)
+indique « Agenda : n événement(s) aujourd'hui » ou la cause d'un échec.
+
+Sécurité : l'adresse du script est secrète (comme une adresse iCal privée) : quiconque la
+connaît peut lire vos événements du jour. Elle reste dans secrets.h, qui n'est jamais
+livré dans l'archive. Pour couper l'accès : script.google.com › Déployer › Gérer les
+déploiements › Archiver.
+
+==========================================================================================
+Copie d'écran de la page APRS › Départements vers Google Drive (version 8.90 et suivantes)
+==========================================================================================
+
+La touche « Envoyer » de la page Départements prend une copie de la carte et de la liste des
+départements reçus (avec votre indicatif, votre QRA locator, la date et l'heure incrustés),
+la compresse en PNG et l'envoie au MÊME script Google que l'agenda. Le script l'enregistre
+dans le dossier « BaofengRig » de votre Google Drive (créé au premier envoi). Rien d'autre
+n'est à régler sur la carte : elle utilise AGENDA_URL de secrets.h.
+La dernière copie reste aussi sur la carte : http://quansheng-esp32.local/deps.png
+
+1. Dans script.google.com, ouvrir le projet « BaofengRig agenda » et AJOUTER à la fin de
+   Code.gs (sans rien effacer de doGet) :
+
+// ---- début de l'ajout ----
+// Copie d'écran envoyée par BaofengRig ESP32 (PNG en base64) : enregistrée dans Drive.
+function doPost(e) {
+  var nom = (e && e.parameter && e.parameter.nom) || 'BaofengRig.png';
+  nom = nom.replace(/[^A-Za-z0-9_.\-]/g, '_');
+  var donnees = Utilities.base64Decode(e.postData.contents);
+  var dossiers = DriveApp.getFoldersByName('BaofengRig');
+  var dossier = dossiers.hasNext() ? dossiers.next() : DriveApp.createFolder('BaofengRig');
+  var f = dossier.createFile(Utilities.newBlob(donnees, 'image/png', nom));
+  return ContentService.createTextOutput('OK ' + f.getUrl()).setMimeType(ContentService.MimeType.TEXT);
+}
+// À exécuter une fois depuis l'éditeur : donne au script le droit d'écrire dans Drive.
+function autoriserDrive() {
+  var d = DriveApp.getFoldersByName('BaofengRig');
+  if (!d.hasNext()) DriveApp.createFolder('BaofengRig');
+}
+// ---- fin de l'ajout ----
+
+2. Enregistrer. En haut, choisir la fonction « autoriserDrive » puis « Exécuter » : Google
+   demande l'autorisation d'accéder à Drive (même démarche qu'au point 3 de l'agenda).
+   Le dossier « BaofengRig » apparaît dans votre Drive.
+
+3. « Déployer » › « Gérer les déploiements » › crayon (Modifier) › Version : « Nouvelle
+   version » › « Déployer ». L'adresse /exec ne change pas.
+
+4. Sur la carte : APRS › Dép. › Envoyer. La barre d'état dit « copie d'écran envoyée
+   (Google Drive, dossier BaofengRig) » et le journal donne le lien du fichier, nommé
+   Departements_<indicatif>_<AAAAMMJJ>_<HHMM>.png.
+   Erreur « 405 » ou « doPost » : l'ajout n'est pas déployé (refaire le point 3).
+
+Vérification de l'arrivée (version 8.92 et suivantes, facultatif mais conseillé)
+--------------------------------------------------------------------------------
+Selon le chemin réseau, Google peut répondre à l'envoi par un code inattendu (par exemple
+« 401 ») alors que le fichier est bien arrivé dans Drive. La carte demande alors au script si
+le fichier est là. Pour cela, AJOUTER ces lignes au tout début de la fonction doGet, juste
+après la ligne « function doGet(e) { » :
+
+  if (e && e.parameter && e.parameter.verif) {              // BaofengRig : copie bien arrivée ?
+    var nomv = e.parameter.verif.replace(/[^A-Za-z0-9_.\-]/g, '_');
+    var dv = DriveApp.getFoldersByName('BaofengRig');
+    var fv = dv.hasNext() ? dv.next().getFilesByName(nomv) : null;
+    var txtv = (fv && fv.hasNext()) ? 'TROUVE ' + fv.next().getUrl() : 'ABSENT';
+    return ContentService.createTextOutput(txtv).setMimeType(ContentService.MimeType.TEXT);
+  }
+
+puis redéployer une nouvelle version (« Gérer les déploiements » › crayon › « Nouvelle
+version » › « Déployer »). Sans ces lignes, la carte affiche « COPIE ENVOYÉE (réponse nnn) :
+vérifier dans Google Drive » quand la réponse est inattendue.

@@ -1,0 +1,96 @@
+Quansheng_ESP32 – images APRS consultables hors de la maison (Google Drive) – F4GSC
+==================================================================================
+
+La carte envoie toutes les N minutes (réglage sur la page http://<adresse de la carte>/mobile,
+cadre « Hors de la maison ») les images Départements, Indicatifs et Stations au script Google
+de l'agenda. Le script les range dans le dossier « Quansheng_APRS » de votre Google Drive, sous un
+nom fixe (APRS_Departements.png, APRS_Indicatifs_1.png…, APRS_Stations.png) : chaque envoi
+remplace le précédent. Depuis le téléphone, n'importe où (4G) :
+  - l'adresse de votre script (celle de AGENDA_URL dans secrets.h, qui finit par /exec) suivie
+    de ?vue=1 : une page avec les dernières images et leur heure ;
+  - ou l'application Google Drive, dossier Quansheng_APRS.
+
+Rien d'autre à installer sur la carte. Le script doit être complété une fois, comme suit.
+
+1. Ouvrir le script de l'agenda (script.google.com, votre projet).
+
+2. Dans doGet, juste après la ligne  var tz = Session.getScriptTimeZone();  (là où se trouvent
+   déjà les lignes « notif »), ajouter :
+
+  if (e && e.parameter && e.parameter.vue) return vueAprs(tz);
+
+   Dans le bloc « verif » déjà présent dans doGet, remplacer la ligne
+     var dv = DriveApp.getFoldersByName('BaofengRig');
+   par
+     var dv = DriveApp.getFoldersByName(e.parameter.rempl ? 'Quansheng_APRS' : 'BaofengRig');
+
+3. Remplacer la fonction doPost entière par celle-ci (elle garde l'envoi manuel « Envoyer » de
+   la page Dép. vers le dossier BaofengRig), et ajouter la fonction vueAprs en dessous :
+
+function doPost(e) {
+  var p = (e && e.parameter) || {};
+  var nom = (p.nom || 'BaofengRig.png').replace(/[^A-Za-z0-9_.\-]/g, '_');
+  var donnees = Utilities.base64Decode(e.postData.contents);
+  var blob = Utilities.newBlob(donnees, 'image/png', nom);
+  var nomDossier = p.rempl ? 'Quansheng_APRS' : 'BaofengRig';
+  var ds = DriveApp.getFoldersByName(nomDossier);
+  var dossier = ds.hasNext() ? ds.next() : DriveApp.createFolder(nomDossier);
+  if (!p.rempl) {
+    var f = dossier.createFile(blob);
+    return ContentService.createTextOutput('OK ' + f.getUrl()).setMimeType(ContentService.MimeType.TEXT);
+  }
+  // envoi automatique : le fichier du même nom est remplacé (contenu mis à jour si le service
+  // « Drive API » est ajouté au script, sinon l'ancien part à la corbeille)
+  var it = dossier.getFilesByName(nom), f2 = null;
+  if (it.hasNext()) {
+    var ancien = it.next();
+    if (typeof Drive !== 'undefined') { Drive.Files.update({}, ancien.getId(), blob); f2 = ancien; }
+    else ancien.setTrashed(true);
+    while (it.hasNext()) it.next().setTrashed(true);
+  }
+  if (!f2) f2 = dossier.createFile(blob);
+  if (p.ipages) {                                    // pages d'indicatifs en trop (liste raccourcie)
+    for (var k = Number(p.ipages) + 1; k <= 9; k++) {
+      var j = dossier.getFilesByName('APRS_Indicatifs_' + k + '.png');
+      while (j.hasNext()) j.next().setTrashed(true);
+    }
+  }
+  return ContentService.createTextOutput('OK ' + f2.getUrl()).setMimeType(ContentService.MimeType.TEXT);
+}
+
+function vueAprs(tz) {
+  var h = '<h3 style="color:#f2a623;margin:6px 0">APRS · Quansheng_ESP32</h3>';
+  var ds = DriveApp.getFoldersByName('Quansheng_APRS');
+  var L = [];
+  if (ds.hasNext()) {
+    var it = ds.next().getFiles();
+    while (it.hasNext()) { var f = it.next(); if (/^APRS_.*\.png$/.test(f.getName())) L.push(f); }
+  }
+  var rang = function (n) { return n.indexOf('Departements') >= 0 ? 0 : n.indexOf('Indicatifs') >= 0 ? 1 : 2; };
+  L.sort(function (a, b) { return rang(a.getName()) - rang(b.getName()) || (a.getName() < b.getName() ? -1 : 1); });
+  if (!L.length) h += '<p>Pas encore d\'image : régler l\'envoi sur la page /mobile de la carte.</p>';
+  L.forEach(function (f) {
+    var n = f.getName().replace('APRS_', '').replace('.png', '').replace('Departements', 'Départements').replace('_', ' page ');
+    h += '<p style="margin:12px 0 4px">' + n + ' · ' + Utilities.formatDate(f.getLastUpdated(), tz, 'dd/MM HH:mm') + '</p>'
+       + '<img style="width:100%;border:1px solid #444" src="data:image/png;base64,' + Utilities.base64Encode(f.getBlob().getBytes()) + '">';
+  });
+  return HtmlService.createHtmlOutput('<body style="background:#16181c;color:#e8e6e1;font-family:sans-serif;margin:8px">' + h + '</body>')
+    .setTitle('APRS').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+4. Facultatif mais conseillé (évite de remplir la corbeille de Drive) : à gauche de l'éditeur,
+   « Services » › + › « Drive API » › Ajouter. Le script met alors à jour les fichiers sans
+   passer par la corbeille.
+
+5. Enregistrer, puis « Déployer » › « Gérer les déploiements » › crayon › Version : « Nouvelle
+   version » › « Déployer ». L'adresse /exec ne change pas. Google peut redemander une
+   autorisation (Drive) : l'accepter.
+
+6. Essai : sur la page /mobile de la carte, cadre « Hors de la maison », cocher les images,
+   choisir la fréquence, « Enregistrer », puis « Envoyer maintenant ». Le message passe à
+   « Dernier envoi hh:mm : n image(s) sur n envoyée(s) ». Puis ouvrir sur le téléphone
+   l'adresse du script suivie de ?vue=1 et la garder en favori (menu ⋮ › Ajouter à l'écran
+   d'accueil).
+
+Confidentialité : comme pour l'agenda, toute personne qui connaît l'adresse /exec peut voir
+cette page. Ne la publiez pas (elle reste seulement dans secrets.h et vos favoris).
